@@ -9,6 +9,7 @@ import React, {
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { scrollProgressRef } from "@/lib/scrollProgress";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -40,12 +41,24 @@ export default function AnimationProvider({
   const lenis = useSyncExternalStore(subscribe, getSnapshot, () => null);
 
   useEffect(() => {
+    const scrollTrigger = ScrollTrigger.create({
+      trigger: document.documentElement,
+      start: "top top",
+      end: "bottom bottom",
+      scrub: true,
+      onUpdate: (self) => {
+        scrollProgressRef.current = self.progress;
+      },
+    });
+
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
     if (prefersReducedMotion) {
-      return;
+      return () => {
+        scrollTrigger.kill();
+      };
     }
 
     const instance = new Lenis({
@@ -71,6 +84,7 @@ export default function AnimationProvider({
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      scrollTrigger.kill();
       gsap.ticker.remove(updateLenis);
       instance.destroy();
       currentLenis = null;
