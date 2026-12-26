@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { ArrowUpRight, Code2, List, Share2 } from "lucide-react";
 import { Heading } from "@/components/ui/Heading";
 import { otherProjects, type NetworkProject } from "@/data/projects";
+import { CrisisSwarmDemo } from "@/components/demos/CrisisSwarmDemo";
 
 const CRISISSWARM_AGENTS = [
   "Commander",
@@ -347,6 +348,8 @@ export function SceneNetwork() {
           ))}
         </div>
       )}
+
+      <CrisisSwarmDemo />
     </section>
   );
 }

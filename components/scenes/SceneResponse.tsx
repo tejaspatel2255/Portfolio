@@ -1,14 +1,21 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowUpRight, Send } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Circle, Send } from "lucide-react";
 import { Heading } from "@/components/ui/Heading";
 import { Button } from "@/components/ui/Button";
-import { useAudience } from "@/components/ui/AudienceContext";
+import { useAudience, type DemoId } from "@/components/ui/AudienceContext";
 import { siteConfig } from "@/data/site";
 
+const DEMO_LABELS: { id: DemoId; label: string; href: string }[] = [
+  { id: "erp-nexus", label: "ERP Nexus", href: "#flagships" },
+  { id: "screenguard", label: "ScreenGuard", href: "#flagships" },
+  { id: "paper-trading", label: "Paper Trading", href: "#flagships" },
+  { id: "crisisswarm", label: "CrisisSwarm", href: "#network" },
+];
+
 export function SceneResponse() {
-  const { mode } = useAudience();
+  const { mode, triedDemos } = useAudience();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -57,7 +64,39 @@ export function SceneResponse() {
             use the direct channel below.
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-6 border border-border-subtle bg-black/90 p-4">
+            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted mb-2.5">
+              <span>Simulations tried</span>
+              <span className="text-accent">
+                {triedDemos.length} / {DEMO_LABELS.length}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {DEMO_LABELS.map((item) => {
+                const tried = triedDemos.includes(item.id);
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    className={`inline-flex items-center gap-1.5 font-mono text-xs transition-colors ${
+                      tried
+                        ? "text-accent"
+                        : "text-ink-muted hover:text-ink-primary"
+                    }`}
+                  >
+                    {tried ? (
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    ) : (
+                      <Circle className="w-3.5 h-3.5 shrink-0" />
+                    )}
+                    <span>{item.label}</span>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-3">
             {mode === "hiring" && (
               <Button
                 href={siteConfig.resumePath}
@@ -188,9 +227,7 @@ export function SceneResponse() {
               disabled={status === "sending"}
             >
               <Send className="w-3.5 h-3.5" />
-              <span>
-                {status === "sending" ? "Sending..." : "Transmit"}
-              </span>
+              <span>{status === "sending" ? "Sending..." : "Transmit"}</span>
             </Button>
 
             {status === "sent" && (

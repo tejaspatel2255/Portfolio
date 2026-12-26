@@ -7,6 +7,9 @@ import { Heading } from "@/components/ui/Heading";
 import { Button } from "@/components/ui/Button";
 import { useAudience } from "@/components/ui/AudienceContext";
 import { flagshipProjects } from "@/data/projects";
+import { ErpDemo } from "@/components/demos/ErpDemo";
+import { ScreenGuardDemo } from "@/components/demos/ScreenGuardDemo";
+import { PaperTradingDemo } from "@/components/demos/PaperTradingDemo";
 
 export function SceneFlagships() {
   const { mode } = useAudience();
@@ -121,6 +124,10 @@ export function SceneFlagships() {
                     </Button>
                   )}
                 </div>
+
+                {project.id === "erp-nexus" && <ErpDemo />}
+                {project.id === "screenguard" && <ScreenGuardDemo />}
+                {project.id === "paper-trading" && <PaperTradingDemo />}
 
                 {project.screenshotUrl && (
                   <div className="mt-6 lg:hidden relative w-full max-w-md aspect-[16/10] border border-border-strong overflow-hidden bg-black">
