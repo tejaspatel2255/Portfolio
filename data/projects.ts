@@ -14,6 +14,8 @@ export interface FlagshipProject {
   tags: string[];
   demoUrl?: string;
   githubUrl?: string;
+  screenshotUrl?: string;
+  illustrativeNote?: string;
   clientLabel?: string;
   isClientWork?: boolean;
   worldType: ProjectWorldType;
@@ -83,6 +85,8 @@ export const flagshipProjects: FlagshipProject[] = [
     ],
     tags: ["React", "Vite", "Tailwind CSS", "Recharts", "FastAPI", "Supabase"],
     demoUrl: "https://ai-powered-paper-trading-web-app.vercel.app",
+    screenshotUrl: "/projects/paper-trading.webp",
+    illustrativeNote: "Illustrative 3D market model — no live prices or profit figures.",
     worldType: "trading",
   },
   {
@@ -96,6 +100,7 @@ export const flagshipProjects: FlagshipProject[] = [
     highlights: ["Client work", "24 products", "4 categories"],
     tags: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "GSAP", "Three.js"],
     demoUrl: "https://blazze.world",
+    screenshotUrl: "/projects/blazze.webp",
     clientLabel: "Client Work // Blazze Overseas LLP",
     isClientWork: true,
     worldType: "blazze",

@@ -9,7 +9,11 @@ import React, {
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { requestProgressRef, scrollProgressRef } from "@/lib/scrollProgress";
+import {
+  flagshipProgressRefs,
+  requestProgressRef,
+  scrollProgressRef,
+} from "@/lib/scrollProgress";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -41,19 +45,24 @@ export default function AnimationProvider({
   const lenis = useSyncExternalStore(subscribe, getSnapshot, () => null);
 
   useEffect(() => {
-    const scrollTrigger = ScrollTrigger.create({
-      trigger: document.documentElement,
-      start: "top top",
-      end: "bottom bottom",
-      scrub: true,
-      onUpdate: (self) => {
-        scrollProgressRef.current = self.progress;
-      },
-    });
+    const triggers: ScrollTrigger[] = [];
+
+    triggers.push(
+      ScrollTrigger.create({
+        trigger: document.documentElement,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: true,
+        onUpdate: (self) => {
+          scrollProgressRef.current = self.progress;
+        },
+      })
+    );
 
     const requestEl = document.getElementById("request");
-    const requestTrigger = requestEl
-      ? ScrollTrigger.create({
+    if (requestEl) {
+      triggers.push(
+        ScrollTrigger.create({
           trigger: requestEl,
           start: "top top",
           end: "bottom bottom",
@@ -62,7 +71,25 @@ export default function AnimationProvider({
             requestProgressRef.current = self.progress;
           },
         })
-      : null;
+      );
+    }
+
+    const flagshipEls = document.querySelectorAll<HTMLElement>("[data-flagship-id]");
+    flagshipEls.forEach((el) => {
+      const id = el.dataset.flagshipId;
+      if (!id) return;
+      triggers.push(
+        ScrollTrigger.create({
+          trigger: el,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: true,
+          onUpdate: (self) => {
+            flagshipProgressRefs[id] = self.progress;
+          },
+        })
+      );
+    });
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -70,8 +97,7 @@ export default function AnimationProvider({
 
     if (prefersReducedMotion) {
       return () => {
-        scrollTrigger.kill();
-        requestTrigger?.kill();
+        triggers.forEach((t) => t.kill());
       };
     }
 
@@ -98,8 +124,7 @@ export default function AnimationProvider({
     gsap.ticker.lagSmoothing(0);
 
     return () => {
-      scrollTrigger.kill();
-      requestTrigger?.kill();
+      triggers.forEach((t) => t.kill());
       gsap.ticker.remove(updateLenis);
       instance.destroy();
       currentLenis = null;

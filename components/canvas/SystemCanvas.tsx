@@ -6,6 +6,7 @@ import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import { CameraRig } from "./CameraRig";
 import { DataPacket } from "./DataPacket";
 import { SystemGrid } from "./SystemGrid";
+import { FlagshipWorlds } from "./worlds/FlagshipWorlds";
 import { DebugHud } from "./DebugHud";
 import { StaticFallbackBackdrop } from "./StaticFallbackBackdrop";
 
@@ -73,6 +74,7 @@ export default function SystemCanvas() {
           <fog attach="fog" args={["#000000", 8, 42]} />
           <CameraRig />
           <SystemGrid />
+          <FlagshipWorlds />
           <DataPacket />
           <EffectComposer>
             <Bloom
