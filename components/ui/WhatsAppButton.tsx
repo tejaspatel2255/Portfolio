@@ -9,7 +9,7 @@ import { whatsappNumber } from "@/data/site";
 
 interface WhatsAppButtonProps {
   className?: string;
-  variant?: "primary" | "secondary" | "brutalist" | "ghost";
+  variant?: "primary" | "outline" | "ghost";
   size?: "sm" | "md" | "lg";
   message?: string;
   children?: React.ReactNode;
@@ -28,7 +28,6 @@ export function WhatsAppButton({
 
   return (
     <motion.span
-      data-cursor="CHAT"
       animate={shouldReduceMotion ? {} : { scale: [1, 1.025, 1] }}
       transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
       whileTap={{ scale: 0.95 }}

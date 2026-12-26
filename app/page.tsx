@@ -1,23 +1,27 @@
-import { Navigation } from "@/components/sections/Navigation";
-import { Hero } from "@/components/sections/Hero";
-import { Projects } from "@/components/sections/Projects";
-import { About } from "@/components/sections/About";
-import { Services } from "@/components/sections/Services";
-import { Skills } from "@/components/sections/Skills";
-import { Experience } from "@/components/sections/Experience";
-import { Contact } from "@/components/sections/Contact";
+import { Header } from "@/components/ui/Header";
+import { SystemCanvas } from "@/components/canvas/SystemCanvas";
+import { SceneRequest } from "@/components/scenes/SceneRequest";
+import { SceneFlagships } from "@/components/scenes/SceneFlagships";
+import { SceneNetwork } from "@/components/scenes/SceneNetwork";
+import { SceneLogs } from "@/components/scenes/SceneLogs";
+import { SceneStack } from "@/components/scenes/SceneStack";
+import { SceneDeveloper } from "@/components/scenes/SceneDeveloper";
+import { SceneResponse } from "@/components/scenes/SceneResponse";
 
 export default function Home() {
   return (
-    <main className="min-h-screen">
-      <Navigation />
-      <Hero />
-      <Projects />
-      <About />
-      <Services />
-      <Skills />
-      <Experience />
-      <Contact />
+    <main className="relative min-h-screen bg-black text-foreground">
+      <SystemCanvas />
+      <Header />
+      <div className="relative z-10">
+        <SceneRequest />
+        <SceneFlagships />
+        <SceneNetwork />
+        <SceneLogs />
+        <SceneStack />
+        <SceneDeveloper />
+        <SceneResponse />
+      </div>
     </main>
   );
 }

@@ -119,12 +119,13 @@ export function AgentCliModal() {
 
     if (lowerCmd === "help") {
       addLog("output", "AVAILABLE COMMANDS:");
-      addLog("output", "  work / projects    — Jump to Selected Repos Showcase");
-      addLog("output", "  about              — Jump to Bio & Architecture details");
-      addLog("output", "  services           — Jump to Core Offerings grid");
-      addLog("output", "  skills             — Jump to Technical Marquee section");
-      addLog("output", "  experience         — Jump to Experience Timeline section");
-      addLog("output", "  contact            — Jump to Query Dispatcher form");
+      addLog("output", "  request            — Jump to 01 Request (Top)");
+      addLog("output", "  work / projects    — Jump to 02 Flagships");
+      addLog("output", "  network            — Jump to 03 Connected Nodes");
+      addLog("output", "  experience / logs  — Jump to 04 System History");
+      addLog("output", "  skills / stack     — Jump to 05 System Layers");
+      addLog("output", "  about / developer  — Jump to 06 Developer");
+      addLog("output", "  contact / response — Jump to 07 Response");
       addLog("output", "  copy email         — Copy email address to clipboard");
       addLog("output", "  resume / view resume — Open CV / Resume PDF");
       addLog("output", "  clear / exit       — Clear logs or close palette modal");
@@ -133,33 +134,38 @@ export function AgentCliModal() {
     }
 
     // Section Navigation Commands
-    if (lowerCmd === "work" || lowerCmd === "projects") {
-      scrollToSection("work");
+    if (lowerCmd === "request" || lowerCmd === "top" || lowerCmd === "home") {
+      scrollToSection("request");
       inputRef.current?.focus();
       return;
     }
-    if (lowerCmd === "about") {
-      scrollToSection("about");
+    if (lowerCmd === "work" || lowerCmd === "projects" || lowerCmd === "flagships") {
+      scrollToSection("flagships");
       inputRef.current?.focus();
       return;
     }
-    if (lowerCmd === "services") {
-      scrollToSection("services");
+    if (lowerCmd === "network") {
+      scrollToSection("network");
       inputRef.current?.focus();
       return;
     }
-    if (lowerCmd === "skills") {
-      scrollToSection("skills");
+    if (lowerCmd === "about" || lowerCmd === "developer") {
+      scrollToSection("developer");
       inputRef.current?.focus();
       return;
     }
-    if (lowerCmd === "experience") {
-      scrollToSection("experience");
+    if (lowerCmd === "skills" || lowerCmd === "stack") {
+      scrollToSection("stack");
       inputRef.current?.focus();
       return;
     }
-    if (lowerCmd === "contact") {
-      scrollToSection("contact");
+    if (lowerCmd === "experience" || lowerCmd === "logs") {
+      scrollToSection("logs");
+      inputRef.current?.focus();
+      return;
+    }
+    if (lowerCmd === "contact" || lowerCmd === "response") {
+      scrollToSection("response");
       inputRef.current?.focus();
       return;
     }

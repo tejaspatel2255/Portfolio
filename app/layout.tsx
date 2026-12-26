@@ -1,27 +1,22 @@
 import type { Metadata } from "next";
-import { Syne, Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import AnimationProvider from "@/components/ui/AnimationProvider";
-import { CustomCursor } from "@/components/ui/CustomCursor";
+import { AudienceProvider } from "@/components/ui/AudienceContext";
 import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 import { AgentCliModal } from "@/components/ui/AgentCliModal";
 import { siteConfig } from "@/data/site";
 
-const syne = Syne({
+const archivo = Archivo({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["700", "800"],
+  weight: ["600", "700", "800", "900"],
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: "--font-body",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
-
-const geistMono = Geist_Mono({
+const ibmPlexMono = IBM_Plex_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -78,20 +73,17 @@ export const metadata: Metadata = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  "name": siteConfig.name,
-  "jobTitle": siteConfig.role,
-  "url": siteConfig.siteUrl,
-  "sameAs": [
-    siteConfig.githubUrl,
-    siteConfig.linkedinUrl
-  ],
-  "address": {
+  name: siteConfig.name,
+  jobTitle: siteConfig.role,
+  url: siteConfig.siteUrl,
+  sameAs: [siteConfig.githubUrl, siteConfig.linkedinUrl],
+  address: {
     "@type": "PostalAddress",
-    "addressLocality": "Nadiad",
-    "addressRegion": "Gujarat",
-    "addressCountry": "India"
+    addressLocality: "Nadiad",
+    addressRegion: "Gujarat",
+    addressCountry: "India",
   },
-  "knowsAbout": [
+  knowsAbout: [
     "Full-Stack Web Development",
     "TypeScript",
     "Next.js",
@@ -99,8 +91,8 @@ const jsonLd = {
     "Python",
     "Agentic AI Systems",
     "LLM Graph Architectures",
-    "FastAPI"
-  ]
+    "FastAPI",
+  ],
 };
 
 export default function RootLayout({
@@ -111,7 +103,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${syne.variable} ${plusJakarta.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${archivo.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
       <head>
         <script
@@ -119,11 +111,12 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-full bg-background text-foreground selection:bg-accent selection:text-accent-foreground font-body overflow-x-hidden">
-        <ScrollProgressBar />
-        <CustomCursor />
-        <AgentCliModal />
-        <AnimationProvider>{children}</AnimationProvider>
+      <body className="min-h-full bg-background text-foreground selection:bg-accent selection:text-accent-foreground font-mono overflow-x-hidden">
+        <AudienceProvider>
+          <ScrollProgressBar />
+          <AgentCliModal />
+          <AnimationProvider>{children}</AnimationProvider>
+        </AudienceProvider>
       </body>
     </html>
   );
