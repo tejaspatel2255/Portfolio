@@ -50,8 +50,14 @@ export function DataPacket() {
     );
 
     const reqT = THREE.MathUtils.clamp(requestProgressRef.current, 0, 1);
+    const returnT = THREE.MathUtils.smoothstep(
+      smoothProgress.current,
+      0.9,
+      1.0
+    );
+    // Lead forward, then turn back toward user at the Response scene
     const packetT = THREE.MathUtils.clamp(
-      smoothProgress.current + 0.032,
+      smoothProgress.current + 0.032 * (1 - returnT * 1.4),
       0.01,
       0.995
     );
@@ -61,8 +67,9 @@ export function DataPacket() {
       packetRef.current.position.copy(packetPos);
       packetRef.current.position.y +=
         Math.sin(state.clock.elapsedTime * 1.8) * 0.08;
-      const s = THREE.MathUtils.lerp(0.65, 1.15, Math.min(1, reqT * 2));
-      packetRef.current.scale.setScalar(s);
+      const baseScale = THREE.MathUtils.lerp(0.65, 1.15, Math.min(1, reqT * 2));
+      const openScale = THREE.MathUtils.lerp(baseScale, 1.9, returnT);
+      packetRef.current.scale.setScalar(openScale);
     }
 
     if (coreRef.current) {

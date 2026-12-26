@@ -3,13 +3,13 @@
 import React, { useEffect, useState } from "react";
 
 const SCENES = [
-  { id: "request", label: "REQUEST" },
-  { id: "flagships", label: "FLAGSHIPS" },
-  { id: "network", label: "NETWORK" },
-  { id: "logs", label: "LOGS" },
-  { id: "stack", label: "STACK" },
-  { id: "developer", label: "DEVELOPER" },
-  { id: "response", label: "RESPONSE" },
+  { id: "request", label: "REQUEST", trace: "TRACE // REQ_INIT" },
+  { id: "flagships", label: "FLAGSHIPS", trace: "TRACE // EXEC_CORE" },
+  { id: "network", label: "NETWORK", trace: "TRACE // MESH_GRAPH" },
+  { id: "logs", label: "LOGS", trace: "TRACE // SYS_LOGS" },
+  { id: "stack", label: "STACK", trace: "TRACE // STACK_LAYERS" },
+  { id: "developer", label: "DEVELOPER", trace: "TRACE // ARCHITECT" },
+  { id: "response", label: "RESPONSE", trace: "TRACE // RES_200_OK" },
 ];
 
 export function SideHud() {
@@ -20,7 +20,10 @@ export function SideHud() {
     const updateScroll = () => {
       const maxScroll =
         document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+      const ratio =
+        maxScroll > 0
+          ? Math.min(1, Math.max(0, window.scrollY / maxScroll))
+          : 0;
       setProgress(ratio);
 
       const viewportMid = window.innerHeight * 0.4;
@@ -57,6 +60,9 @@ export function SideHud() {
           {activeIndex + 1} / {SCENES.length}
         </div>
         <div className="mt-0.5 text-ink-primary">{currentScene.label}</div>
+        <div className="mt-0.5 text-[9px] text-ink-muted">
+          {currentScene.trace}
+        </div>
       </div>
 
       <div className="relative w-px h-36 bg-border-subtle overflow-hidden">

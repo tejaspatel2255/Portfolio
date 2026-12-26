@@ -13,6 +13,7 @@ import {
   flagshipProgressRefs,
   requestProgressRef,
   scrollProgressRef,
+  stackProgressRef,
 } from "@/lib/scrollProgress";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -69,6 +70,21 @@ export default function AnimationProvider({
           scrub: true,
           onUpdate: (self) => {
             requestProgressRef.current = self.progress;
+          },
+        })
+      );
+    }
+
+    const stackEl = document.getElementById("stack");
+    if (stackEl) {
+      triggers.push(
+        ScrollTrigger.create({
+          trigger: stackEl,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+          onUpdate: (self) => {
+            stackProgressRef.current = self.progress;
           },
         })
       );

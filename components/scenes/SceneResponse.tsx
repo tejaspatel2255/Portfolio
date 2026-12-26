@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowUpRight, CheckCircle2, Circle, Send } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Circle, RotateCcw, Send } from "lucide-react";
 import { Heading } from "@/components/ui/Heading";
 import { Button } from "@/components/ui/Button";
 import { useAudience, type DemoId } from "@/components/ui/AudienceContext";
+import { useLenis } from "@/components/ui/AnimationProvider";
 import { siteConfig } from "@/data/site";
 
 const DEMO_LABELS: { id: DemoId; label: string; href: string }[] = [
@@ -16,29 +17,75 @@ const DEMO_LABELS: { id: DemoId; label: string; href: string }[] = [
 
 export function SceneResponse() {
   const { mode, triedDemos } = useAudience();
+  const lenis = useLenis();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState(""); // Honeypot field
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
     "idle"
   );
+  const [feedback, setFeedback] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFeedback("");
+
+    if (!name.trim() || name.trim().length > 100) {
+      setStatus("error");
+      setFeedback("Name must be between 1 and 100 characters.");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setStatus("error");
+      setFeedback("Please enter a valid email address.");
+      return;
+    }
+
+    if (message.trim().length < 10 || message.trim().length > 2000) {
+      setStatus("error");
+      setFeedback("Message must be between 10 and 2000 characters.");
+      return;
+    }
+
     setStatus("sending");
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, message }),
+        body: JSON.stringify({ name, email, message, website }),
       });
-      if (!res.ok) throw new Error("Failed");
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+
+      if (!res.ok || !data.ok) {
+        setStatus("error");
+        setFeedback(data.error || "Failed to send. Please try direct email.");
+        return;
+      }
+
+      if (website.trim() !== "") {
+        // Honeypot tripped — do not claim real dispatch
+        setStatus("idle");
+        return;
+      }
+
       setStatus("sent");
+      setFeedback("200 OK, message received");
       setName("");
       setEmail("");
       setMessage("");
     } catch {
       setStatus("error");
+      setFeedback("Network error. Please contact directly via email.");
+    }
+  };
+
+  const replayJourney = () => {
+    if (lenis) {
+      lenis.scrollTo(0);
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -49,9 +96,9 @@ export function SceneResponse() {
   return (
     <section
       id="response"
-      className="relative min-h-screen flex flex-col justify-center px-4 sm:px-8 sm:pr-24 py-24 max-w-6xl mx-auto border-t border-border-subtle"
+      className="relative min-h-screen flex flex-col justify-between px-4 sm:px-8 sm:pr-24 pt-24 pb-12 max-w-6xl mx-auto border-t border-border-subtle"
     >
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-start">
+      <div className="my-auto grid grid-cols-1 md:grid-cols-12 gap-12 items-start">
         <div className="md:col-span-5">
           <p className="font-mono text-xs uppercase tracking-[0.22em] text-accent mb-3">
             07 / RESPONSE // 200 OK
@@ -60,8 +107,8 @@ export function SceneResponse() {
             SEND A SIGNAL
           </Heading>
           <p className="mt-4 font-mono text-xs sm:text-sm text-ink-secondary leading-relaxed">
-            The request has reached the end of the system. Leave a message or
-            use the direct channel below.
+            The packet returns with a response. Leave a message or use any
+            direct channel below.
           </p>
 
           <div className="mt-6 border border-border-subtle bg-black/90 p-4">
@@ -135,12 +182,20 @@ export function SceneResponse() {
             )}
           </div>
 
-          <div className="mt-8 flex gap-6 font-mono text-xs uppercase tracking-[0.16em] text-ink-muted">
+          <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs uppercase tracking-[0.16em] text-ink-muted">
             <a
               href={`mailto:${siteConfig.email}`}
               className="hover:text-accent transition-colors"
             >
               Email
+            </a>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-accent transition-colors"
+            >
+              WhatsApp
             </a>
             <a
               href={siteConfig.linkedinUrl}
@@ -158,6 +213,14 @@ export function SceneResponse() {
             >
               GitHub
             </a>
+            <a
+              href={siteConfig.resumePath}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-accent transition-colors"
+            >
+              Resume
+            </a>
           </div>
         </div>
 
@@ -165,6 +228,20 @@ export function SceneResponse() {
           onSubmit={handleSubmit}
           className="md:col-span-7 flex flex-col gap-4 border border-border-subtle bg-black/80 p-6 sm:p-8"
         >
+          {/* Honeypot field */}
+          <div className="sr-only" aria-hidden="true">
+            <label htmlFor="contact-website">Website</label>
+            <input
+              id="contact-website"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+            />
+          </div>
+
           <div>
             <label
               htmlFor="contact-name"
@@ -176,6 +253,7 @@ export function SceneResponse() {
               id="contact-name"
               type="text"
               required
+              maxLength={100}
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="w-full bg-black border border-border-subtle px-3 py-2.5 font-mono text-xs text-ink-primary focus:border-accent focus:outline-none"
@@ -206,12 +284,14 @@ export function SceneResponse() {
               htmlFor="contact-message"
               className="block font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted mb-2"
             >
-              Message
+              Message (10–2000 characters)
             </label>
             <textarea
               id="contact-message"
               rows={4}
               required
+              minLength={10}
+              maxLength={2000}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               className="w-full bg-black border border-border-subtle px-3 py-2.5 font-mono text-xs text-ink-primary focus:border-accent focus:outline-none resize-none"
@@ -219,7 +299,7 @@ export function SceneResponse() {
             />
           </div>
 
-          <div className="flex items-center justify-between pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <Button
               type="submit"
               variant="primary"
@@ -231,17 +311,34 @@ export function SceneResponse() {
             </Button>
 
             {status === "sent" && (
-              <span className="font-mono text-xs text-accent">
-                200 OK — Message received.
-              </span>
+              <span className="font-mono text-xs text-accent">{feedback}</span>
             )}
             {status === "error" && (
               <span className="font-mono text-xs text-red-400">
-                500 — Failed to send. Please email directly.
+                {feedback}
               </span>
             )}
           </div>
         </form>
+      </div>
+
+      {/* Request Complete moment at the bottom */}
+      <div className="mt-16 pt-6 border-t border-border-subtle flex flex-wrap items-center justify-between gap-4">
+        <div className="font-mono text-xs uppercase tracking-[0.18em]">
+          <span className="text-accent">Request Complete</span>
+          <span className="text-ink-muted ml-3">
+            — End of system trace ({siteConfig.name})
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={replayJourney}
+          className="inline-flex items-center gap-2 border border-border-strong px-4 py-2 font-mono text-xs uppercase tracking-[0.16em] text-ink-primary hover:border-accent hover:text-accent transition-colors cursor-pointer"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span>Replay</span>
+        </button>
       </div>
     </section>
   );

@@ -140,6 +140,17 @@ export function SceneFlagships() {
                     />
                   </div>
                 )}
+
+                {index === ordered.length - 1 && (
+                  <div className="mt-8 pt-4 border-t border-border-subtle">
+                    <a
+                      href="#network"
+                      className="font-mono text-xs uppercase tracking-[0.18em] text-accent hover:opacity-80 transition-opacity"
+                    >
+                      Next: Connected Network →
+                    </a>
+                  </div>
+                )}
               </div>
             </div>
           </div>

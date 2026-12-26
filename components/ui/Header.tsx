@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { ChevronDown, FileText, Terminal, X } from "lucide-react";
+import { ChevronDown, FileText, Terminal, Volume2, VolumeX, X } from "lucide-react";
 import { useAudience, type AudienceMode } from "@/components/ui/AudienceContext";
 import { siteConfig } from "@/data/site";
 
@@ -22,7 +22,7 @@ const MODES: { id: AudienceMode; label: string }[] = [
 ];
 
 export function Header() {
-  const { mode, setMode } = useAudience();
+  const { mode, setMode, soundEnabled, toggleSound } = useAudience();
   const [indexOpen, setIndexOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -122,6 +122,22 @@ export function Header() {
             );
           })}
         </div>
+
+        <button
+          type="button"
+          onClick={toggleSound}
+          aria-label={soundEnabled ? "Mute system audio" : "Enable system audio"}
+          aria-pressed={soundEnabled}
+          className="inline-flex items-center gap-1 border border-border-subtle bg-black px-2 py-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-ink-muted hover:border-accent hover:text-accent transition-colors cursor-pointer"
+          title={soundEnabled ? "Sound ON" : "Sound OFF"}
+        >
+          {soundEnabled ? (
+            <Volume2 className="w-3.5 h-3.5 text-accent" />
+          ) : (
+            <VolumeX className="w-3.5 h-3.5" />
+          )}
+          <span className="hidden xl:inline">{soundEnabled ? "SFX ON" : "SFX OFF"}</span>
+        </button>
 
         <button
           type="button"

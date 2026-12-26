@@ -350,6 +350,15 @@ export function SceneNetwork() {
       )}
 
       <CrisisSwarmDemo />
+
+      <div className="mt-10 pt-4 border-t border-border-subtle">
+        <a
+          href="#logs"
+          className="font-mono text-xs uppercase tracking-[0.18em] text-accent hover:opacity-80 transition-opacity"
+        >
+          Next: System Logs →
+        </a>
+      </div>
     </section>
   );
 }

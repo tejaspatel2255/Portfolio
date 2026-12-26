@@ -7,6 +7,7 @@ import { CameraRig } from "./CameraRig";
 import { DataPacket } from "./DataPacket";
 import { SystemGrid } from "./SystemGrid";
 import { FlagshipWorlds } from "./worlds/FlagshipWorlds";
+import { StackLayers3D } from "./StackLayers3D";
 import { DebugHud } from "./DebugHud";
 import { StaticFallbackBackdrop } from "./StaticFallbackBackdrop";
 
@@ -75,6 +76,7 @@ export default function SystemCanvas() {
           <CameraRig />
           <SystemGrid />
           <FlagshipWorlds />
+          <StackLayers3D />
           <DataPacket />
           <EffectComposer>
             <Bloom

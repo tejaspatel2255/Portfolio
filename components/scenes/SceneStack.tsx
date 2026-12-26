@@ -1,13 +1,50 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Heading } from "@/components/ui/Heading";
 import { skillLayers } from "@/data/skills";
 import { certifications } from "@/data/certifications";
 
+gsap.registerPlugin(ScrollTrigger);
+
 export function SceneStack() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReducedMotion || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      const layers = gsap.utils.toArray<HTMLElement>("[data-stack-layer]");
+      layers.forEach((layer, idx) => {
+        gsap.fromTo(
+          layer,
+          { y: idx * -10, opacity: 0.55 },
+          {
+            y: 0,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 75%",
+              end: "center center",
+              scrub: true,
+            },
+          }
+        );
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <section
+      ref={sectionRef}
       id="stack"
       className="relative min-h-screen flex flex-col justify-center px-4 sm:px-8 sm:pr-24 py-24 max-w-6xl mx-auto border-t border-border-subtle"
     >
@@ -18,27 +55,28 @@ export function SceneStack() {
         SYSTEM LAYERS
       </Heading>
 
-      <div className="divide-y divide-border-subtle border-y border-border-subtle">
+      <div className="space-y-4 max-w-3xl">
         {skillLayers.map((layer) => (
           <div
             key={layer.id}
-            className="py-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-start"
+            data-stack-layer
+            className="border border-border-subtle bg-black/85 p-4 sm:p-5"
           >
-            <div className="md:col-span-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
                 {layer.layer}
               </div>
-              <p className="mt-1 font-mono text-xs text-ink-muted">
+              <p className="font-mono text-[11px] text-ink-muted">
                 {layer.plainEnglish}
               </p>
             </div>
 
-            <div className="md:col-span-8 flex flex-wrap gap-x-4 gap-y-2 font-mono text-xs sm:text-sm text-ink-primary">
+            <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 font-mono text-xs sm:text-sm text-ink-primary">
               {layer.items.map((item, idx) => (
                 <span key={item}>
                   {item}
                   {idx < layer.items.length - 1 && (
-                    <span className="text-ink-muted ml-4">/</span>
+                    <span className="text-ink-muted ml-3">/</span>
                   )}
                 </span>
               ))}
@@ -47,7 +85,7 @@ export function SceneStack() {
         ))}
       </div>
 
-      <div className="mt-14">
+      <div className="mt-14 max-w-3xl">
         <p className="font-mono text-xs uppercase tracking-[0.22em] text-accent mb-4">
           VERIFIED CERTIFICATIONS
         </p>
@@ -71,6 +109,15 @@ export function SceneStack() {
             </div>
           ))}
         </div>
+      </div>
+
+      <div className="mt-12 pt-4 border-t border-border-subtle max-w-3xl">
+        <a
+          href="#developer"
+          className="font-mono text-xs uppercase tracking-[0.18em] text-accent hover:opacity-80 transition-opacity"
+        >
+          Next: Developer →
+        </a>
       </div>
     </section>
   );
