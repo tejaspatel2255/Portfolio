@@ -3,19 +3,10 @@
 import React, { useState } from "react";
 import { ArrowUpRight, Code2 } from "lucide-react";
 import { Heading } from "@/components/ui/Heading";
-import { useAudience } from "@/components/ui/AudienceContext";
-import { networkProjects } from "@/data/site";
+import { otherProjects } from "@/data/projects";
 
 export function SceneNetwork() {
-  const { mode } = useAudience();
   const [showDev, setShowDev] = useState(false);
-
-  const ordered =
-    mode === "client"
-      ? [...networkProjects].sort(
-          (a, b) => Number(!!b.isClientWork) - Number(!!a.isClientWork)
-        )
-      : networkProjects;
 
   return (
     <section
@@ -28,7 +19,7 @@ export function SceneNetwork() {
             03 / NETWORK
           </p>
           <Heading tag="h2" size="h1" className="text-ink-primary">
-            CONNECTED NODES
+            OTHER PROJECTS
           </Heading>
         </div>
 
@@ -43,19 +34,29 @@ export function SceneNetwork() {
       </div>
 
       <div className="divide-y divide-border-subtle border-y border-border-subtle">
-        {ordered.map((proj) => (
+        {otherProjects.map((proj) => (
           <div
             key={proj.id}
             className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           >
             <div className="max-w-2xl">
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <h3 className="font-display text-lg sm:text-xl font-bold uppercase text-ink-primary">
                   {proj.name}
                 </h3>
-                {proj.clientLabel && (
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
-                    Client
+                {proj.status === "In Progress" && (
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] border border-accent/50 px-2 py-0.5 text-accent">
+                    In Progress
+                  </span>
+                )}
+                {proj.category === "volunteer" && (
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] border border-border-strong px-2 py-0.5 text-ink-muted">
+                    Volunteer Community
+                  </span>
+                )}
+                {proj.collaborator && (
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
+                    Team: {proj.collaborator}
                   </span>
                 )}
               </div>

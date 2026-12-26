@@ -4,28 +4,46 @@ import React, { useState } from "react";
 import { ArrowUpRight, Code2 } from "lucide-react";
 import { Heading } from "@/components/ui/Heading";
 import { Button } from "@/components/ui/Button";
-import { flagshipProjects } from "@/data/site";
+import { useAudience } from "@/components/ui/AudienceContext";
+import { flagshipProjects } from "@/data/projects";
 
 export function SceneFlagships() {
+  const { mode } = useAudience();
   const [devOpen, setDevOpen] = useState<Record<string, boolean>>({});
 
   const toggleDev = (id: string) => {
     setDevOpen((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const ordered =
+    mode === "client"
+      ? [...flagshipProjects].sort(
+          (a, b) => Number(!!b.isClientWork) - Number(!!a.isClientWork)
+        )
+      : flagshipProjects;
+
   return (
     <section id="flagships" className="relative">
-      {flagshipProjects.map((project) => {
+      {ordered.map((project, index) => {
         const isDev = !!devOpen[project.id];
+        const displayNum = String(index + 1).padStart(2, "0");
+
         return (
           <div
             key={project.id}
             className="min-h-screen flex flex-col justify-center px-4 sm:px-8 py-20 max-w-6xl mx-auto"
           >
             <div className="max-w-2xl">
-              <p className="font-mono text-xs uppercase tracking-[0.22em] text-accent mb-3">
-                02 / FLAGSHIP {project.num}
-              </p>
+              <div className="flex flex-wrap items-center gap-3 mb-3">
+                <p className="font-mono text-xs uppercase tracking-[0.22em] text-accent">
+                  02 / FLAGSHIP {displayNum}
+                </p>
+                {project.clientLabel && (
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] border border-accent/40 px-2 py-0.5 text-accent">
+                    {project.clientLabel}
+                  </span>
+                )}
+              </div>
 
               <Heading tag="h2" size="h1" className="text-ink-primary">
                 {project.name}
@@ -34,6 +52,14 @@ export function SceneFlagships() {
               <p className="mt-5 font-mono text-sm sm:text-base text-ink-secondary leading-relaxed">
                 {project.plainEnglish}
               </p>
+
+              {project.highlights.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-accent">
+                  {project.highlights.map((h) => (
+                    <span key={h}>• {h}</span>
+                  ))}
+                </div>
+              )}
 
               <div className="mt-6">
                 <button

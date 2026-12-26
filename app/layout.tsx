@@ -26,16 +26,16 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.name}`,
   },
   description:
-    "I engineer end-to-end web applications (TypeScript, Next.js, Node) and construct custom agentic AI systems (Python, LLM graphs). Focused on building software that solves user needs with performance and intelligence.",
+    "Final-year B.Tech Computer Science student (CGPA 8.97) building full-stack web applications (React, TypeScript, Next.js, Node.js, PostgreSQL/Supabase) and practical AI systems (Python, FastAPI, LLM APIs).",
   keywords: [
     siteConfig.name,
     "Software Engineer",
-    "AI Systems Engineer",
-    "Agentic AI",
-    "Full Stack Developer",
+    "Full-Stack Developer",
+    "AI Engineer",
     "React Developer",
     "Next.js Developer",
-    "Python Developer",
+    "TypeScript",
+    "Python",
     siteConfig.location,
   ],
   authors: [{ name: siteConfig.name, url: siteConfig.githubUrl }],
@@ -58,15 +58,14 @@ export const metadata: Metadata = {
     url: siteConfig.siteUrl,
     title: `${siteConfig.name} — ${siteConfig.role}`,
     description:
-      "I engineer end-to-end web applications (TypeScript, Next.js, Node) and construct custom agentic AI systems (Python, LLM graphs). Focused on building software that solves user needs with performance and intelligence.",
+      "Final-year B.Tech Computer Science student (CGPA 8.97) building full-stack web applications and practical AI systems.",
     siteName: `${siteConfig.name} Portfolio`,
   },
   twitter: {
     card: "summary_large_image",
     title: `${siteConfig.name} — ${siteConfig.role}`,
     description:
-      "I engineer end-to-end web applications (TypeScript, Next.js, Node) and construct custom agentic AI systems (Python, LLM graphs).",
-    creator: "@pateltejasd",
+      "Final-year B.Tech Computer Science student (CGPA 8.97) building full-stack web applications and practical AI systems.",
   },
 };
 
@@ -88,9 +87,9 @@ const jsonLd = {
     "TypeScript",
     "Next.js",
     "React",
+    "Node.js",
     "Python",
-    "Agentic AI Systems",
-    "LLM Graph Architectures",
+    "PostgreSQL",
     "FastAPI",
   ],
 };

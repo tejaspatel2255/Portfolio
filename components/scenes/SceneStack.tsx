@@ -2,7 +2,8 @@
 
 import React from "react";
 import { Heading } from "@/components/ui/Heading";
-import { stackLayers } from "@/data/site";
+import { skillLayers } from "@/data/skills";
+import { certifications } from "@/data/certifications";
 
 export function SceneStack() {
   return (
@@ -18,10 +19,10 @@ export function SceneStack() {
       </Heading>
 
       <div className="divide-y divide-border-subtle border-y border-border-subtle">
-        {stackLayers.map((layer) => (
+        {skillLayers.map((layer) => (
           <div
             key={layer.id}
-            className="py-6 grid grid-cols-1 md:grid-cols-12 gap-4 items-start"
+            className="py-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-start"
           >
             <div className="md:col-span-4">
               <div className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
@@ -32,18 +33,44 @@ export function SceneStack() {
               </p>
             </div>
 
-            <div className="md:col-span-8 flex flex-wrap gap-x-6 gap-y-2">
-              {layer.items.map((item) => (
-                <div key={item.name} className="font-mono text-xs sm:text-sm">
-                  <span className="text-ink-primary font-semibold">
-                    {item.name}
-                  </span>
-                  <span className="text-ink-muted"> — {item.context}</span>
-                </div>
+            <div className="md:col-span-8 flex flex-wrap gap-x-4 gap-y-2 font-mono text-xs sm:text-sm text-ink-primary">
+              {layer.items.map((item, idx) => (
+                <span key={item}>
+                  {item}
+                  {idx < layer.items.length - 1 && (
+                    <span className="text-ink-muted ml-4">/</span>
+                  )}
+                </span>
               ))}
             </div>
           </div>
         ))}
+      </div>
+
+      <div className="mt-14">
+        <p className="font-mono text-xs uppercase tracking-[0.22em] text-accent mb-4">
+          VERIFIED CERTIFICATIONS
+        </p>
+        <div className="divide-y divide-border-subtle border-y border-border-subtle">
+          {certifications.map((cert) => (
+            <div
+              key={cert.id}
+              className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+            >
+              <div>
+                <p className="font-mono text-xs sm:text-sm text-ink-primary">
+                  {cert.title}
+                </p>
+                <p className="font-mono text-[11px] text-ink-muted mt-0.5">
+                  {cert.issuer}
+                </p>
+              </div>
+              <span className="font-mono text-xs text-accent shrink-0">
+                {cert.date}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -71,10 +71,10 @@ export default async function Image() {
                 width: "10px",
                 height: "10px",
                 borderRadius: "50%",
-                backgroundColor: "#ccff00",
+                backgroundColor: "#3DF5C5",
               }}
             />
-            AVAILABLE FOR ROLES &amp; CONTRACTS // {location.toUpperCase()}
+            {role.toUpperCase()} // {location.toUpperCase()}
           </div>
         </div>
 

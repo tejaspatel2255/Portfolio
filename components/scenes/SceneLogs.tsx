@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Code2 } from "lucide-react";
 import { Heading } from "@/components/ui/Heading";
-import { logEntries } from "@/data/site";
+import { experienceLogs } from "@/data/experience";
 
 export function SceneLogs() {
   const [showDev, setShowDev] = useState(false);
@@ -34,7 +34,7 @@ export function SceneLogs() {
       </div>
 
       <div className="divide-y divide-border-subtle border-y border-border-subtle">
-        {logEntries.map((entry) => (
+        {experienceLogs.map((entry) => (
           <div
             key={entry.id}
             className="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-start"
@@ -49,7 +49,7 @@ export function SceneLogs() {
                 {entry.role}
               </h3>
               <p className="font-mono text-xs uppercase tracking-[0.14em] text-ink-muted mt-0.5">
-                {entry.company}
+                {entry.organization}
               </p>
               <p className="mt-2 font-mono text-xs sm:text-sm text-ink-secondary leading-relaxed">
                 {entry.plainEnglish}
