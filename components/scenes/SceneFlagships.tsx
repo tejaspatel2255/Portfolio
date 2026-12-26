@@ -23,7 +23,7 @@ export function SceneFlagships() {
       : flagshipProjects;
 
   return (
-    <section id="flagships" className="relative">
+    <section id="flagships" className="relative border-t border-border-subtle">
       {ordered.map((project, index) => {
         const isDev = !!devOpen[project.id];
         const displayNum = String(index + 1).padStart(2, "0");
@@ -31,10 +31,10 @@ export function SceneFlagships() {
         return (
           <div
             key={project.id}
-            className="min-h-screen flex flex-col justify-center px-4 sm:px-8 py-20 max-w-6xl mx-auto"
+            className="min-h-screen flex flex-col justify-center px-4 sm:px-8 sm:pr-24 py-24 max-w-6xl mx-auto border-b border-border-subtle last:border-b-0"
           >
-            <div className="max-w-2xl">
-              <div className="flex flex-wrap items-center gap-3 mb-3">
+            <div className="max-w-3xl">
+              <div className="flex flex-wrap items-center gap-3 mb-4">
                 <p className="font-mono text-xs uppercase tracking-[0.22em] text-accent">
                   02 / FLAGSHIP {displayNum}
                 </p>
@@ -49,14 +49,14 @@ export function SceneFlagships() {
                 {project.name}
               </Heading>
 
-              <p className="mt-5 font-mono text-sm sm:text-base text-ink-secondary leading-relaxed">
+              <p className="mt-5 font-mono text-sm sm:text-base text-ink-secondary leading-relaxed max-w-2xl">
                 {project.plainEnglish}
               </p>
 
               {project.highlights.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-accent">
+                <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-accent">
                   {project.highlights.map((h) => (
-                    <span key={h}>• {h}</span>
+                    <span key={h}>— {h}</span>
                   ))}
                 </div>
               )}
@@ -72,7 +72,7 @@ export function SceneFlagships() {
                 </button>
 
                 {isDev && (
-                  <div className="mt-3 border-l-2 border-accent pl-4 py-1">
+                  <div className="mt-3 border-l-2 border-accent pl-4 py-1 max-w-2xl">
                     <p className="font-mono text-xs sm:text-sm text-ink-secondary leading-relaxed">
                       {project.techSummary}
                     </p>

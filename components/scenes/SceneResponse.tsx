@@ -42,7 +42,7 @@ export function SceneResponse() {
   return (
     <section
       id="response"
-      className="relative min-h-screen flex flex-col justify-center px-4 sm:px-8 py-24 max-w-6xl mx-auto"
+      className="relative min-h-screen flex flex-col justify-center px-4 sm:px-8 sm:pr-24 py-24 max-w-6xl mx-auto border-t border-border-subtle"
     >
       <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-start">
         <div className="md:col-span-5">

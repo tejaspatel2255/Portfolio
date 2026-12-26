@@ -11,7 +11,7 @@ export function SceneNetwork() {
   return (
     <section
       id="network"
-      className="relative min-h-screen flex flex-col justify-center px-4 sm:px-8 py-24 max-w-6xl mx-auto"
+      className="relative min-h-screen flex flex-col justify-center px-4 sm:px-8 sm:pr-24 py-24 max-w-6xl mx-auto border-t border-border-subtle"
     >
       <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
         <div>

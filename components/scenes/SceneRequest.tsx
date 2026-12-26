@@ -11,7 +11,7 @@ const CHOICES: { id: AudienceMode; label: string; sub: string }[] = [
   {
     id: "client",
     label: "I need something built",
-    sub: "Client work & WhatsApp enquiry",
+    sub: "Blazze, Savaliya & WhatsApp enquiry",
   },
   { id: "exploring", label: "Just exploring", sub: "Live demos & system stories" },
 ];
@@ -19,27 +19,34 @@ const CHOICES: { id: AudienceMode; label: string; sub: string }[] = [
 export function SceneRequest() {
   const { mode, setMode } = useAudience();
 
+  const subtitle =
+    mode === "hiring"
+      ? "Final-year B.Tech Computer Science student (CGPA 8.97) seeking a full-stack or AI-focused Software Engineer role."
+      : mode === "client"
+      ? "I build live company websites, 3D product showcases, POS platforms, and practical AI tools for real businesses."
+      : `${siteConfig.role}. Don't just read my work. Try it.`;
+
   return (
     <section
       id="request"
-      className="relative min-h-screen flex flex-col justify-between px-4 sm:px-8 pt-24 pb-10 max-w-6xl mx-auto"
+      className="relative min-h-screen flex flex-col justify-between px-4 sm:px-8 sm:pr-24 pt-24 pb-10 max-w-6xl mx-auto"
     >
       <div className="my-auto py-8">
         <p className="font-mono text-xs uppercase tracking-[0.22em] text-accent mb-4">
-          01 / REQUEST // INSIDE THE SYSTEM
+          01 / REQUEST
         </p>
 
         <Heading tag="h1" size="display" className="text-ink-primary">
           {siteConfig.name}
         </Heading>
 
-        <p className="mt-4 font-mono text-sm sm:text-base text-ink-secondary max-w-2xl">
-          {siteConfig.role}. Don&apos;t just read my work. Try it.
+        <p className="mt-5 font-mono text-sm sm:text-base text-ink-secondary max-w-2xl leading-relaxed">
+          {subtitle}
         </p>
 
         <div className="mt-10">
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-muted mb-3">
-            Optional: choose your path (or just scroll)
+            Choose your path (optional — or simply scroll)
           </p>
           <div className="flex flex-wrap gap-3">
             {CHOICES.map((choice) => {
@@ -52,7 +59,7 @@ export function SceneRequest() {
                   className={`text-left px-4 py-3 border transition-colors cursor-pointer ${
                     active
                       ? "border-accent bg-accent/10 text-ink-primary"
-                      : "border-border-subtle bg-black/70 text-ink-muted hover:border-border-strong hover:text-ink-primary"
+                      : "border-border-subtle bg-black text-ink-muted hover:border-border-strong hover:text-ink-primary"
                   }`}
                 >
                   <div className="font-mono text-xs uppercase tracking-[0.16em] font-semibold">

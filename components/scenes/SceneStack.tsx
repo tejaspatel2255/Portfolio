@@ -9,7 +9,7 @@ export function SceneStack() {
   return (
     <section
       id="stack"
-      className="relative min-h-screen flex flex-col justify-center px-4 sm:px-8 py-24 max-w-6xl mx-auto"
+      className="relative min-h-screen flex flex-col justify-center px-4 sm:px-8 sm:pr-24 py-24 max-w-6xl mx-auto border-t border-border-subtle"
     >
       <p className="font-mono text-xs uppercase tracking-[0.22em] text-accent mb-3">
         05 / STACK
