@@ -127,7 +127,7 @@ export function Header() {
           type="button"
           onClick={openTerminal}
           aria-label="Open command terminal (Ctrl+K)"
-          className="hidden lg:inline-flex items-center gap-1.5 border border-border-subtle bg-black px-2.5 py-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-ink-muted hover:border-accent hover:text-accent transition-colors cursor-pointer"
+          className="hidden sm:inline-flex items-center gap-1.5 border border-border-subtle bg-black px-2.5 py-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-ink-muted hover:border-accent hover:text-accent transition-colors cursor-pointer"
         >
           <Terminal className="w-3.5 h-3.5" />
           <span>Ctrl+K</span>

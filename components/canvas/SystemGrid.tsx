@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { requestProgressRef } from "@/lib/scrollProgress";
 
 const COLS = 5;
 const ROWS = 4;
@@ -10,15 +12,50 @@ const SPACING_X = 4.2;
 const SPACING_Y = 3.2;
 const SPACING_Z = 6.2;
 
+const ORIGIN = new THREE.Vector3(0, 0.4, 14);
+
+const lineVertexShader = /* glsl */ `
+  varying vec3 vWorldPos;
+  void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorldPos = wp.xyz;
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+
+const lineFragmentShader = /* glsl */ `
+  uniform float uPulse;
+  uniform vec3 uOrigin;
+  uniform vec3 uAccent;
+  uniform vec3 uDim;
+  varying vec3 vWorldPos;
+
+  void main() {
+    float dist = distance(vWorldPos, uOrigin);
+    float waveRadius = mix(-2.0, 42.0, uPulse);
+    float lit = 1.0 - smoothstep(waveRadius - 6.0, waveRadius + 2.0, dist);
+    float activeGlow = lit * smoothstep(0.02, 0.18, uPulse);
+
+    vec3 color = mix(uDim, uAccent, activeGlow * 0.85);
+    float alpha = mix(0.045, 0.38, activeGlow);
+    gl_FragColor = vec4(color, alpha);
+  }
+`;
+
 export function SystemGrid() {
   const instancedRef = useRef<THREE.InstancedMesh>(null);
+  const nodeMatRef = useRef<THREE.MeshBasicMaterial>(null);
 
-  const { nodeMatrices, lineGeometry, count } = useMemo(() => {
+  const { nodeMatrices, lineGeometry, count, lineMaterial } = useMemo(() => {
     const matrices: THREE.Matrix4[] = [];
     const linePoints: number[] = [];
     const dummy = new THREE.Object3D();
 
-    const getPos = (ix: number, iy: number, iz: number): [number, number, number] => [
+    const getPos = (
+      ix: number,
+      iy: number,
+      iz: number
+    ): [number, number, number] => [
       (ix - (COLS - 1) / 2) * SPACING_X,
       (iy - (ROWS - 1) / 2) * SPACING_Y,
       20 - iz * SPACING_Z,
@@ -33,17 +70,14 @@ export function SystemGrid() {
           dummy.updateMatrix();
           matrices.push(dummy.matrix.clone());
 
-          // Connect along X
           if (ix < COLS - 1) {
             const [nx, ny, nz] = getPos(ix + 1, iy, iz);
             linePoints.push(x, y, z, nx, ny, nz);
           }
-          // Connect along Y
           if (iy < ROWS - 1) {
             const [nx, ny, nz] = getPos(ix, iy + 1, iz);
             linePoints.push(x, y, z, nx, ny, nz);
           }
-          // Connect along Z
           if (iz < SLICES - 1) {
             const [nx, ny, nz] = getPos(ix, iy, iz + 1);
             linePoints.push(x, y, z, nx, ny, nz);
@@ -58,10 +92,24 @@ export function SystemGrid() {
       new THREE.Float32BufferAttribute(linePoints, 3)
     );
 
+    const mat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        uPulse: { value: 0 },
+        uOrigin: { value: ORIGIN },
+        uAccent: { value: new THREE.Color("#3DF5C5") },
+        uDim: { value: new THREE.Color("#8A8F98") },
+      },
+      vertexShader: lineVertexShader,
+      fragmentShader: lineFragmentShader,
+    });
+
     return {
       nodeMatrices: matrices,
       lineGeometry: geom,
       count: matrices.length,
+      lineMaterial: mat,
     };
   }, []);
 
@@ -73,22 +121,38 @@ export function SystemGrid() {
 
     nodeMatrices.forEach((mat, idx) => {
       mesh.setMatrixAt(idx, mat);
-      mesh.setColorAt(idx, idx % 7 === 0 ? accent : muted);
+      mesh.setColorAt(idx, idx % 6 === 0 ? accent : muted);
     });
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }, [nodeMatrices]);
 
+  useFrame((_, delta) => {
+    const targetPulse = THREE.MathUtils.clamp(requestProgressRef.current, 0, 1);
+    const damp = 1 - Math.exp(-8 * Math.min(delta, 0.05));
+    lineMaterial.uniforms.uPulse.value = THREE.MathUtils.lerp(
+      lineMaterial.uniforms.uPulse.value,
+      targetPulse,
+      damp
+    );
+
+    if (nodeMatRef.current) {
+      nodeMatRef.current.opacity = THREE.MathUtils.lerp(
+        0.16,
+        0.68,
+        lineMaterial.uniforms.uPulse.value
+      );
+    }
+  });
+
   return (
     <group>
       <instancedMesh ref={instancedRef} args={[undefined, undefined, count]}>
-        <boxGeometry args={[0.06, 0.06, 0.06]} />
-        <meshBasicMaterial transparent opacity={0.55} />
+        <boxGeometry args={[0.065, 0.065, 0.065]} />
+        <meshBasicMaterial ref={nodeMatRef} transparent opacity={0.16} />
       </instancedMesh>
 
-      <lineSegments geometry={lineGeometry}>
-        <lineBasicMaterial color="#F5F5F5" transparent opacity={0.075} />
-      </lineSegments>
+      <lineSegments geometry={lineGeometry} material={lineMaterial} />
     </group>
   );
 }

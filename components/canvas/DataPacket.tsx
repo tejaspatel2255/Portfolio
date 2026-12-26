@@ -3,7 +3,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { scrollProgressRef } from "@/lib/scrollProgress";
+import { requestProgressRef, scrollProgressRef } from "@/lib/scrollProgress";
 import { createCameraCurve } from "./CameraRig";
 
 const TRAIL_POINTS = 28;
@@ -13,6 +13,9 @@ export function DataPacket() {
   const packetRef = useRef<THREE.Group>(null);
   const coreRef = useRef<THREE.Mesh>(null);
   const ringRef = useRef<THREE.Mesh>(null);
+  const pulseRingRef = useRef<THREE.Mesh>(null);
+  const pulseMatRef = useRef<THREE.MeshBasicMaterial>(null);
+  const trailMatRef = useRef<THREE.LineBasicMaterial | null>(null);
   const smoothProgress = useRef(0);
 
   const packetPos = useMemo(() => new THREE.Vector3(), []);
@@ -25,7 +28,7 @@ export function DataPacket() {
     const material = new THREE.LineBasicMaterial({
       color: "#3DF5C5",
       transparent: true,
-      opacity: 0.7,
+      opacity: 0.15,
     });
     const line = new THREE.Line(geometry, material);
     return {
@@ -34,6 +37,8 @@ export function DataPacket() {
       trailPositions: positions,
     };
   }, []);
+
+  trailMatRef.current = trailLine.material as THREE.LineBasicMaterial;
 
   useFrame((state, delta) => {
     const rawT = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
@@ -44,7 +49,7 @@ export function DataPacket() {
       damp
     );
 
-    // Lead the camera slightly ahead on the path
+    const reqT = THREE.MathUtils.clamp(requestProgressRef.current, 0, 1);
     const packetT = THREE.MathUtils.clamp(
       smoothProgress.current + 0.032,
       0.01,
@@ -56,11 +61,13 @@ export function DataPacket() {
       packetRef.current.position.copy(packetPos);
       packetRef.current.position.y +=
         Math.sin(state.clock.elapsedTime * 1.8) * 0.08;
+      const s = THREE.MathUtils.lerp(0.65, 1.15, Math.min(1, reqT * 2));
+      packetRef.current.scale.setScalar(s);
     }
 
     if (coreRef.current) {
-      coreRef.current.rotation.y += delta * 1.1;
-      coreRef.current.rotation.x += delta * 0.5;
+      coreRef.current.rotation.y += delta * (0.4 + reqT * 1.2);
+      coreRef.current.rotation.x += delta * 0.45;
     }
 
     if (ringRef.current) {
@@ -68,7 +75,18 @@ export function DataPacket() {
       ringRef.current.rotation.x = Math.PI / 3;
     }
 
-    // Update trail points behind the packet along the curve
+    // Outward firing shockwave ring scrubbed by requestProgress
+    if (pulseRingRef.current && pulseMatRef.current) {
+      const wave = THREE.MathUtils.clamp(reqT * 1.4, 0, 1);
+      const scale = 1 + wave * 12;
+      pulseRingRef.current.scale.setScalar(scale);
+      pulseMatRef.current.opacity = wave > 0.02 ? (1 - wave) * 0.75 : 0;
+    }
+
+    if (trailMatRef.current) {
+      trailMatRef.current.opacity = THREE.MathUtils.lerp(0.12, 0.85, reqT);
+    }
+
     for (let i = 0; i < TRAIL_POINTS; i++) {
       const trailT = THREE.MathUtils.clamp(
         packetT - (i / (TRAIL_POINTS - 1)) * 0.055,
@@ -95,6 +113,16 @@ export function DataPacket() {
         <mesh ref={ringRef}>
           <torusGeometry args={[0.48, 0.014, 8, 40]} />
           <meshBasicMaterial color="#3DF5C5" transparent opacity={0.65} />
+        </mesh>
+        <mesh ref={pulseRingRef}>
+          <ringGeometry args={[0.52, 0.57, 48]} />
+          <meshBasicMaterial
+            ref={pulseMatRef}
+            color="#3DF5C5"
+            transparent
+            opacity={0}
+            side={THREE.DoubleSide}
+          />
         </mesh>
       </group>
     </>

@@ -33,12 +33,16 @@
 }
 
 /* Base resets & styles */
-html,
+html {
+  background-color: #000000;
+  color: #F5F5F5;
+}
+
 body {
   background-color: #000000;
   color: #F5F5F5;
   font-family: var(--font-mono), monospace;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Custom lenis smooth scroll requirements */
