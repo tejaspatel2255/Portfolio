@@ -15,19 +15,28 @@ const CRISISSWARM_AGENTS = [
   "Reporter",
 ];
 
+const SHORT_LABELS: Record<string, string> = {
+  "mtin-health-survey": "MTIN Survey",
+  "pos-saas": "SaaS POS",
+  "explainable-ai-loan": "XAI Loan",
+  "bitcoin-prediction": "BTC Predict",
+  "market-analysis": "Market AI",
+  "family-registry": "Family Registry",
+};
+
 // Normalized node coordinates (percentage 0..100) for connected topology
 const NODE_COORDS: Record<string, { x: number; y: number }> = {
-  "mtin-health-survey": { x: 16, y: 24 },
-  "pos-saas": { x: 42, y: 18 },
+  "mtin-health-survey": { x: 16, y: 20 },
+  "pos-saas": { x: 42, y: 16 },
   crisisswarm: { x: 68, y: 34 },
-  "vibenote-ai": { x: 86, y: 20 },
-  financeflow: { x: 24, y: 54 },
-  healthcompanion: { x: 48, y: 52 },
-  "family-registry": { x: 14, y: 80 },
-  "codelens-ai": { x: 38, y: 80 },
-  "market-analysis": { x: 60, y: 74 },
-  "bitcoin-prediction": { x: 78, y: 66 },
-  "explainable-ai-loan": { x: 86, y: 84 },
+  "vibenote-ai": { x: 86, y: 18 },
+  financeflow: { x: 20, y: 50 },
+  healthcompanion: { x: 46, y: 48 },
+  "family-registry": { x: 16, y: 80 },
+  "codelens-ai": { x: 38, y: 78 },
+  "market-analysis": { x: 60, y: 72 },
+  "bitcoin-prediction": { x: 82, y: 62 },
+  "explainable-ai-loan": { x: 84, y: 86 },
   ecolearn: { x: 54, y: 90 },
 };
 
@@ -117,8 +126,31 @@ export function SceneNetwork() {
 
       {view === "nodes" ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Interactive Connected Node Map */}
-          <div className="lg:col-span-8 relative h-[420px] sm:h-[460px] border border-border-subtle bg-black/85 overflow-hidden">
+          {/* Mobile (<640px) non-overlapping interactive connected node selector */}
+          <div className="sm:hidden border border-border-subtle bg-black/85 p-3 flex flex-wrap gap-2">
+            {otherProjects.map((proj) => {
+              const isSelected = proj.id === activeId;
+              return (
+                <button
+                  key={proj.id}
+                  type="button"
+                  onClick={() => setActiveId(proj.id)}
+                  onFocus={() => setActiveId(proj.id)}
+                  className={`px-3 py-2 min-h-[44px] border font-mono text-[11px] uppercase tracking-[0.1em] transition-colors cursor-pointer ${
+                    isSelected
+                      ? "border-accent bg-accent text-accent-foreground font-semibold"
+                      : "border-border-strong bg-black text-ink-secondary hover:border-accent"
+                  }`}
+                >
+                  {SHORT_LABELS[proj.id] ?? proj.name}
+                  {proj.status === "In Progress" && " *"}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Interactive Connected Node Map (sm+) */}
+          <div className="hidden sm:block lg:col-span-8 relative h-[440px] sm:h-[460px] border border-border-subtle bg-black/85 overflow-hidden">
             <svg
               aria-hidden="true"
               viewBox="0 0 100 100"
@@ -184,7 +216,7 @@ export function SceneNetwork() {
                       : "border-border-strong bg-black text-ink-secondary hover:border-accent hover:text-accent z-10"
                   }`}
                 >
-                  {proj.name}
+                  {SHORT_LABELS[proj.id] ?? proj.name}
                   {proj.status === "In Progress" && " *"}
                 </button>
               );

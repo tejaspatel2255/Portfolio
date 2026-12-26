@@ -50,24 +50,25 @@ export function Header() {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 border-b border-border-subtle bg-black/90 px-4 sm:px-8 h-14 flex items-center justify-between">
-      <div className="flex items-center gap-4 sm:gap-6">
+    <header className="fixed top-0 left-0 right-0 z-40 border-b border-border-subtle bg-black/90 px-3 sm:px-8 h-14 flex items-center justify-between gap-2">
+      <div className="flex items-center gap-2 sm:gap-6 min-w-0">
         <a
           href="#request"
-          className="font-display text-sm sm:text-base font-black uppercase tracking-[0.2em] text-ink-primary hover:text-accent transition-colors whitespace-nowrap"
+          className="font-display text-xs sm:text-base font-black uppercase tracking-[0.14em] sm:tracking-[0.2em] text-ink-primary hover:text-accent transition-colors whitespace-nowrap truncate"
         >
           {siteConfig.name}
         </a>
 
-        <div ref={menuRef} className="relative">
+        <div ref={menuRef} className="relative shrink-0">
           <button
             type="button"
             onClick={() => setIndexOpen((v) => !v)}
             aria-expanded={indexOpen}
             aria-haspopup="menu"
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-1 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted hover:text-accent transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1 min-h-[44px] px-1 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.16em] text-ink-muted hover:text-accent transition-colors cursor-pointer whitespace-nowrap"
           >
-            <span>Project Index</span>
+            <span className="sm:hidden">Index</span>
+            <span className="hidden sm:inline">Project Index</span>
             {indexOpen ? (
               <X className="w-3.5 h-3.5 text-accent" />
             ) : (
@@ -98,11 +99,11 @@ export function Header() {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
         <div
           role="group"
           aria-label="Audience mode"
-          className="hidden md:flex items-center border border-border-subtle bg-black p-0.5"
+          className="hidden lg:flex items-center border border-border-subtle bg-black p-0.5"
         >
           {MODES.map((m) => {
             const active = mode === m.id;
@@ -153,7 +154,7 @@ export function Header() {
           href={siteConfig.resumePath}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 min-h-[40px] border border-accent bg-accent/10 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-accent hover:bg-accent hover:text-accent-foreground transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 min-h-[40px] border border-accent bg-accent/10 px-2.5 sm:px-3 py-1.5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.16em] text-accent hover:bg-accent hover:text-accent-foreground transition-colors whitespace-nowrap"
         >
           <FileText className="w-3.5 h-3.5" />
           <span>Resume</span>

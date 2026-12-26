@@ -138,6 +138,25 @@ export function SceneRequest() {
                 );
               })}
             </div>
+
+            {mode === "hiring" && (
+              <div className="mt-4 flex flex-wrap gap-3">
+                <a
+                  href={siteConfig.resumePath}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center min-h-[44px] bg-accent text-accent-foreground px-4 py-2 font-mono text-xs uppercase tracking-[0.16em] font-semibold hover:opacity-90"
+                >
+                  View Resume (PDF)
+                </a>
+                <a
+                  href="#flagships"
+                  className="inline-flex items-center min-h-[44px] border border-border-strong px-4 py-2 font-mono text-xs uppercase tracking-[0.16em] text-ink-primary hover:border-accent hover:text-accent"
+                >
+                  Inspect Flagship Projects
+                </a>
+              </div>
+            )}
           </div>
         </div>
 

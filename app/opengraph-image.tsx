@@ -21,14 +21,13 @@ export default async function Image() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#0c0d0e",
-          color: "#f3f4f6",
+          backgroundColor: "#000000",
+          color: "#F5F5F5",
           padding: "60px 80px",
           fontFamily: "sans-serif",
           position: "relative",
         }}
       >
-        {/* Background Grid Pattern Accent */}
         <div
           style={{
             position: "absolute",
@@ -36,13 +35,13 @@ export default async function Image() {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundImage: "radial-gradient(circle at 2px 2px, rgba(204, 255, 0, 0.18) 1px, transparent 0)",
+            backgroundImage:
+              "radial-gradient(circle at 2px 2px, rgba(61, 245, 197, 0.16) 1px, transparent 0)",
             backgroundSize: "36px 36px",
             opacity: 0.7,
           }}
         />
 
-        {/* Top Header Row */}
         <div
           style={{
             display: "flex",
@@ -58,9 +57,9 @@ export default async function Image() {
               alignItems: "center",
               gap: "12px",
               padding: "10px 20px",
-              border: "1px solid rgba(204, 255, 0, 0.35)",
-              backgroundColor: "rgba(204, 255, 0, 0.08)",
-              color: "#ccff00",
+              border: "1px solid rgba(61, 245, 197, 0.4)",
+              backgroundColor: "rgba(61, 245, 197, 0.08)",
+              color: "#3DF5C5",
               fontSize: "15px",
               fontWeight: 700,
               letterSpacing: "2px",
@@ -74,11 +73,10 @@ export default async function Image() {
                 backgroundColor: "#3DF5C5",
               }}
             />
-            {role.toUpperCase()} // {location.toUpperCase()}
+            INSIDE THE SYSTEM // {location.toUpperCase()}
           </div>
         </div>
 
-        {/* Center Title Block */}
         <div
           style={{
             display: "flex",
@@ -89,11 +87,11 @@ export default async function Image() {
         >
           <div
             style={{
-              fontSize: "88px",
+              fontSize: "92px",
               fontWeight: 900,
-              lineHeight: 0.9,
-              letterSpacing: "-4px",
-              color: "#ffffff",
+              lineHeight: 0.92,
+              letterSpacing: "-3px",
+              color: "#F5F5F5",
             }}
           >
             {name.toUpperCase()}
@@ -101,42 +99,40 @@ export default async function Image() {
           <div
             style={{
               fontSize: "30px",
-              fontWeight: 800,
-              color: "#ccff00",
-              letterSpacing: "-1px",
+              fontWeight: 700,
+              color: "#3DF5C5",
+              letterSpacing: "-0.5px",
             }}
           >
             {role.toUpperCase()}
           </div>
           <div
             style={{
-              fontSize: "20px",
-              color: "#9ca3af",
-              maxWidth: "920px",
+              fontSize: "21px",
+              color: "#8A8F98",
+              maxWidth: "900px",
               lineHeight: 1.45,
-              fontWeight: 400,
             }}
           >
-            I engineer end-to-end web applications (TypeScript, Next.js, Node) and construct custom agentic AI systems (Python, LLM graphs).
+            I build full-stack products and applied AI systems. Don&apos;t just read my work. Try it.
           </div>
         </div>
 
-        {/* Bottom Social / Repos */}
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
             width: "100%",
-            borderTop: "1px solid rgba(255, 255, 255, 0.15)",
+            borderTop: "1px solid rgba(245, 245, 245, 0.16)",
             paddingTop: "24px",
             zIndex: 10,
           }}
         >
-          <div style={{ fontSize: "16px", color: "#e5e7eb", fontFamily: "monospace" }}>
+          <div style={{ fontSize: "16px", color: "#F5F5F5", fontFamily: "monospace" }}>
             {githubUrl.replace("https://", "")}
           </div>
-          <div style={{ fontSize: "16px", color: "#e5e7eb", fontFamily: "monospace" }}>
+          <div style={{ fontSize: "16px", color: "#F5F5F5", fontFamily: "monospace" }}>
             {linkedinUrl.replace("https://", "")}
           </div>
         </div>

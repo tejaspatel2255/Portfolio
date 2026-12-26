@@ -67,7 +67,6 @@ export const flagshipProjects: FlagshipProject[] = [
       "Caught all 8 seeded-error sessions out of 16 tested",
     ],
     tags: ["React 19", "Vite", "FastAPI", "Python", "Groq", "Pydantic", "Playwright"],
-    demoUrl: "https://screenguard.vercel.app",
     githubUrl: "https://github.com/tejaspatel2255/screenguard-meta",
     worldType: "screenguard",
   },

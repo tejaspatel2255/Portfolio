@@ -1,107 +1,71 @@
-# Tejas Patel // Personal Portfolio (v1.0.0)
+# Tejas Patel — Portfolio (`Inside the System`)
 
-A bespoke, high-performance personal portfolio website for **Tejas Patel** (Software & Applied AI Systems Engineer). Built around an **Interactive Editorial Neo-Brutalist Grid** design language.
-
----
-
-## 🛠️ Tech Stack & Architecture
-
-- **Core**: Next.js 16 (App Router) + React 19 + TypeScript
-- **Styling**: Tailwind CSS v4 (Custom semantic tokens + theme variables)
-- **Animation**: Framer Motion (Spring micro-interactions) + GSAP ScrollTrigger (Fluid scroll timelines)
-- **Smooth Scroll**: Lenis Smooth Scroll Engine (Synced frame-by-frame with GSAP ticker)
-- **Signature Feature**: Autonomous AI Agent CLI & Command Palette (`Ctrl + K` or `~`)
-- **Icons**: Lucide React + Bespoke inline SVG path library
-- **Deployment**: Vercel
+Interactive 3D & plain-English portfolio built around a continuous scroll-driven flight through a live software system. Designed for recruiters, engineering managers, business clients, and non-technical visitors.
 
 ---
 
-## ⚡ Motion & Performance Architecture
+## Tech Stack
 
-1. **Lenis + GSAP Frame Synchronization**: Lenis smooth scrolling is bound directly to GSAP's ticker (`ScrollTrigger.update`), ensuring 60fps animations stay locked to scroll velocity without scroll-jacking.
-2. **Autonomous AI Agent CLI**: Press `Ctrl + K` or `~` anywhere on the site (or click `> AGENT_CLI [Ctrl+K]`) to launch an interactive terminal command palette. Supports commands like `run agent`, `status`, `skills`, `projects`, and `contact`.
-3. **Off-Screen Canvas Optimization**: Background particle networks (`InteractiveCanvas.tsx`) utilize `IntersectionObserver` to pause animation loops when off-screen, consuming 0% background CPU/GPU resources.
-4. **Touch & Pointer Fine Safety**: Custom cursor rings and magnetic button pull logic check `(pointer: fine)`. Touch-screen mobile devices fall back to native tap target feedback.
-5. **Accessibility & Reduced Motion**: Fully compliant with `prefers-reduced-motion`. Canvas loops, parallax scrubbers, and infinite marquees fall back to static representations.
+- **Framework:** Next.js 16 (App Router) · React 19 · TypeScript
+- **Styling & Fonts:** Tailwind CSS v4 · `Archivo` & `IBM Plex Mono` (`next/font/google`)
+- **3D & Motion:** Three.js · `@react-three/fiber` · `@react-three/drei` · `@react-three/postprocessing` · GSAP ScrollTrigger · Lenis · Framer Motion
+- **Contact API:** Resend (`/api/contact`) with server-side validation, rate limiting, and honeypot protection
 
 ---
 
-## 📂 Project Structure
+## Architecture & Scenes
 
-```bash
-├── app/
-│   ├── globals.css          # Tailwind imports, theme variables, and marquee keyframes
-│   ├── layout.tsx           # SEO metadata, font loaders, Agent CLI modal, and progress bar
-│   └── page.tsx             # Main layout sequence (Nav, Hero, About, Services, Skills, Projects, Testimonials, Contact)
-├── components/
-│   ├── sections/            # Portfolio Sections
-│   │   ├── Navigation.tsx   # Scroll-aware navbar with active section sliding pill
-│   │   ├── Hero.tsx         # Interactive 3D mouse tilt card + canvas particle web
-│   │   ├── About.tsx        # Bio & 3D card with GSAP scrub depth parallax
-│   │   ├── Services.tsx     # Services grid with scaleX draw-on hover underlines
-│   │   ├── Skills.tsx       # Dual infinite scrolling marquees + terminal query output
-│   │   ├── Projects.tsx     # Editorial accordion with viewport reveals & wireframe mockups
-│   │   ├── Testimonials.tsx # Physics swipeable carousel with spring pagination dots
-│   │   └── Contact.tsx      # Tactile input focus glows & animated checkmark submit
-│   └── ui/                  # Reusable UI Primitives
-│       ├── AgentCliModal.tsx    # Interactive Autonomous AI Agent CLI terminal modal
-│       ├── AnimationProvider.tsx # Lenis smooth scroll and GSAP trigger binders
-│       ├── Button.tsx            # Magnetic primary, secondary, brutalist, and ghost buttons
-│       ├── CustomCursor.tsx      # Spring-lag mouse-following ring & precision dot
-│       ├── Heading.tsx           # Split characters, split words, and fade-up reveals
-│       ├── InteractiveCanvas.tsx # 2D physics node canvas layout with off-screen pause
-│       ├── PageIntroLoader.tsx   # Session-based brutalist curtain loader
-│       ├── ScrollProgressBar.tsx # Sticky top edge scroll progress bar
-│       └── WhatsAppButton.tsx    # Ambient breathing pulse & tactile press feedback
-├── lib/
-│   ├── magnetic.ts          # Shared spring-based magnetic position hook
-│   └── utils.ts             # Tailwind class merging helper
-└── package.json             # Scripts & dependencies
+1. **01 / Request (`SceneRequest`):** Instant first-paint hero (`TEJAS PATEL`), optional audience selector (`I'm hiring` / `I need something built` / `Just exploring`), scrubbed data packet launch, and `Next: ERP Nexus →` teaser.
+2. **02 / Flagships (`SceneFlagships` + `FlagshipWorlds`):** Four pinned flagship projects with bespoke scroll-driven 3D worlds, real captured WebP screenshots (`public/projects/`), `"For developers"` toggles, and playable `"Simplified simulation"` demos (`ErpDemo`, `ScreenGuardDemo`, `PaperTradingDemo`).
+3. **03 / Network (`SceneNetwork` + `CrisisSwarmDemo`):** Other projects as interactive connected nodes (with **CrisisSwarm** splitting into 6 agents on hover/tap/focus), a plain list view toggle, and a 6-agent CrisisSwarm simulation.
+4. **04 / Logs (`SceneLogs`):** Newest-first experience, hackathons, and education from `data/experience.ts`.
+5. **05 / Stack (`SceneStack` + `StackLayers3D`):** Six 3D stacked layers separating on scroll plus verified certifications (`data/skills.ts`, `data/certifications.ts`).
+6. **06 / Developer (`SceneDeveloper`):** Bio, CGPA (`8.97`), location, and transparent portrait cutout (`public/images/portrait-cutout.png`).
+7. **07 / Response (`SceneResponse`):** Packet return, tried-simulations tracker, audience-matched CTA, direct channels (Email, WhatsApp, LinkedIn, GitHub, Resume), `/api/contact` form, and **Request Complete** replay.
+
+---
+
+## Project Structure
+
+```text
+app/
+  api/contact/route.ts       # Resend POST handler (validation, rate limit, honeypot)
+  globals.css                # #000000 / #F5F5F5 / #8A8F98 / #3DF5C5 tokens
+  layout.tsx                 # Archivo & IBM Plex Mono fonts, SEO metadata, JSON-LD
+  opengraph-image.tsx        # Dynamic OG image (1200x630)
+  page.tsx                   # 7-scene composition + SystemCanvasLoader
+components/
+  canvas/                    # R3F Canvas (ssr: false), CameraRig, DataPacket, SystemGrid, StackLayers3D, FlagshipWorlds
+  demos/                     # Playable Simplified Simulations (ERP, ScreenGuard, Paper Trading, CrisisSwarm)
+  scenes/                    # 7 HTML overlay scenes (Request -> Response)
+  ui/                        # Header, SideHud, AudienceContext, System Console (Ctrl+K), AnimationProvider
+data/
+  projects.ts                # Flagship & other projects (sourced from public/resume.pdf)
+  experience.ts              # Newest-first work, hackathons & education logs
+  skills.ts                  # 6 skill layers
+  certifications.ts          # Verified certifications
+  site.ts                    # Contact, social URLs, and bio
+lib/
+  scrollProgress.ts          # Ref-based GSAP ScrollTrigger progress (0 react re-renders/frame)
+  sound.ts                   # Optional Web Audio feedback (OFF by default)
+public/
+  resume.pdf                 # Source-of-truth resume
+  images/portrait-cutout.png # Transparent portrait cutout
+  projects/                  # Real WebP flagship screenshots
 ```
 
 ---
 
-## 🔒 Security & Privacy Notice
-
-- **No Hardcoded Secrets**: All source files have been scanned to verify zero API keys, private credentials, or environment secrets exist in the repository index.
-- **Environment Variables**: Use `.env.local` for local secrets. `.env*` pattern files are ignored in `.gitignore`.
-
----
-
-## 🚀 Getting Started
-
-Install dependencies:
+## Getting Started
 
 ```bash
 npm install
-```
-
-Run the development server:
-
-```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser to test the site locally.
+Open [http://localhost:3000](http://localhost:3000) (append `?debug` to inspect FPS and scroll progress).
 
-To run a production build and type check:
-
-```bash
-npm run build
-```
-
----
-
-## 🚢 Deployment
-
-### 1. Push to GitHub
-```bash
-git add .
-git commit -m "feat: complete portfolio motion polish and security verification"
-git push origin main
-```
-
-### 2. Deploy on Vercel
-1. Log in to [Vercel](https://vercel.com).
-2. Import your `Portfolio` repository.
-3. Keep default Next.js build settings and click **Deploy**.
+### Environment Variables (`.env.local`)
+- `RESEND_API_KEY`: Resend API key for `/api/contact`
+- `CONTACT_TO_EMAIL`: Recipient email address for contact submissions
+- `NEXT_PUBLIC_SITE_URL`: Canonical site URL for metadata, sitemap, and OG image
