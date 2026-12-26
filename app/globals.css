@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --color-background: #0E0E10;
-  --color-foreground: #F3F3F5;
-  --color-surface: #161619;
-  --color-surface-hover: #222226;
-  --color-accent: #C8FF44;
-  --color-accent-foreground: #0E0E10;
-  --color-ink-primary: #F3F3F5;
-  --color-ink-secondary: #A1A1AA;
-  --color-ink-muted: #8E8E98;
-  --color-border-subtle: #262629;
-  --color-border-strong: #3F3F46;
+  --color-background: #000000;
+  --color-foreground: #F5F5F5;
+  --color-surface: #0A0A0C;
+  --color-surface-hover: #141418;
+  --color-accent: #3DF5C5;
+  --color-accent-foreground: #000000;
+  --color-ink-primary: #F5F5F5;
+  --color-ink-secondary: #B8BDC6;
+  --color-ink-muted: #8A8F98;
+  --color-border-subtle: rgba(245, 245, 245, 0.12);
+  --color-border-strong: rgba(245, 245, 245, 0.28);
 }
 
 @theme {
@@ -28,16 +28,17 @@
   --color-border-strong: var(--color-border-strong);
 
   --font-display: var(--font-display), sans-serif;
-  --font-body: var(--font-body), sans-serif;
+  --font-body: var(--font-mono), monospace;
   --font-mono: var(--font-mono), monospace;
 }
 
 /* Base resets & styles */
+html,
 body {
-  background-color: var(--color-background);
-  color: var(--color-foreground);
-  font-family: var(--font-body), sans-serif;
-  transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  background-color: #000000;
+  color: #F5F5F5;
+  font-family: var(--font-mono), monospace;
+  overflow-x: hidden;
 }
 
 /* Custom lenis smooth scroll requirements */
@@ -62,43 +63,8 @@ html.lenis body {
   pointer-events: none;
 }
 
-/* Structural grids and thin neo-brutalist lines */
-.grid-line-x {
-  border-bottom: 1px solid var(--color-border-subtle);
-}
-
-.grid-line-y {
-  border-right: 1px solid var(--color-border-subtle);
-}
-
 /* Custom focus visible keyboard rings */
 *:focus-visible {
   outline: 2px solid var(--color-accent) !important;
   outline-offset: 4px !important;
-}
-
-html.has-custom-cursor a,
-html.has-custom-cursor button,
-html.has-custom-cursor [role='button'],
-html.has-custom-cursor label { cursor: none; }
-html.has-custom-cursor input,
-html.has-custom-cursor textarea { cursor: text; }
-
-/* Infinite Marquee Animations */
-@keyframes marquee {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-33.333%); }
-}
-
-@keyframes marquee-reverse {
-  0% { transform: translateX(-33.333%); }
-  100% { transform: translateX(0%); }
-}
-
-.animate-marquee {
-  animation: marquee 25s linear infinite;
-}
-
-.animate-marquee-reverse {
-  animation: marquee-reverse 25s linear infinite;
 }
