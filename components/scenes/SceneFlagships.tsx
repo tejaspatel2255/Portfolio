@@ -36,9 +36,9 @@ export function SceneFlagships() {
           <div
             key={project.id}
             data-flagship-id={project.id}
-            className="relative min-h-[150vh] border-b border-border-subtle last:border-b-0"
+            className="relative min-h-screen md:min-h-[150vh] border-b border-border-subtle last:border-b-0"
           >
-            <div className="sticky top-0 min-h-screen flex flex-col justify-center px-4 sm:px-8 sm:pr-24 py-20 max-w-6xl mx-auto">
+            <div className="md:sticky md:top-0 min-h-screen flex flex-col justify-center px-4 sm:px-8 sm:pr-24 py-20 max-w-6xl mx-auto">
               <div className="max-w-xl">
                 <div className="flex flex-wrap items-center gap-3 mb-3">
                   <p className="font-mono text-xs uppercase tracking-[0.22em] text-accent">
@@ -81,7 +81,7 @@ export function SceneFlagships() {
                   <button
                     type="button"
                     onClick={() => toggleDev(project.id)}
-                    className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-ink-muted hover:text-accent transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 min-h-[44px] font-mono text-xs uppercase tracking-[0.16em] text-ink-muted hover:text-accent transition-colors cursor-pointer"
                   >
                     <Code2 className="w-3.5 h-3.5" />
                     <span>

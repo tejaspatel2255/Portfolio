@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { Canvas } from "@react-three/fiber";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { CameraRig } from "./CameraRig";
 import { DataPacket } from "./DataPacket";
 import { SystemGrid } from "./SystemGrid";
@@ -38,6 +39,7 @@ export default function SystemCanvas() {
     getClient3DSupport,
     () => false
   );
+  const isMobile = useMediaQuery("(max-width: 767px)");
   const [isHidden, setIsHidden] = useState(false);
 
   useEffect(() => {
@@ -74,17 +76,19 @@ export default function SystemCanvas() {
           <color attach="background" args={["#000000"]} />
           <fog attach="fog" args={["#000000", 8, 42]} />
           <CameraRig />
-          <SystemGrid />
-          <FlagshipWorlds />
+          <SystemGrid isMobile={isMobile} />
+          <FlagshipWorlds isMobile={isMobile} />
           <StackLayers3D />
           <DataPacket />
-          <EffectComposer>
-            <Bloom
-              intensity={0.45}
-              luminanceThreshold={0.4}
-              luminanceSmoothing={0.9}
-            />
-          </EffectComposer>
+          {!isMobile && (
+            <EffectComposer>
+              <Bloom
+                intensity={0.45}
+                luminanceThreshold={0.4}
+                luminanceSmoothing={0.9}
+              />
+            </EffectComposer>
+          )}
         </Canvas>
       </div>
       <DebugHud />

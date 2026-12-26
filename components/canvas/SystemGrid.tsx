@@ -5,9 +5,8 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { requestProgressRef } from "@/lib/scrollProgress";
 
-const COLS = 5;
-const ROWS = 4;
-const SLICES = 18;
+const DESKTOP_GRID = { cols: 5, rows: 4, slices: 18 };
+const MOBILE_GRID = { cols: 3, rows: 3, slices: 10 };
 const SPACING_X = 4.2;
 const SPACING_Y = 3.2;
 const SPACING_Z = 6.2;
@@ -42,9 +41,10 @@ const lineFragmentShader = /* glsl */ `
   }
 `;
 
-export function SystemGrid() {
+export function SystemGrid({ isMobile = false }: { isMobile?: boolean }) {
   const instancedRef = useRef<THREE.InstancedMesh>(null);
   const nodeMatRef = useRef<THREE.MeshBasicMaterial>(null);
+  const { cols, rows, slices } = isMobile ? MOBILE_GRID : DESKTOP_GRID;
 
   const { nodeMatrices, lineGeometry, count, lineMaterial } = useMemo(() => {
     const matrices: THREE.Matrix4[] = [];
@@ -56,29 +56,29 @@ export function SystemGrid() {
       iy: number,
       iz: number
     ): [number, number, number] => [
-      (ix - (COLS - 1) / 2) * SPACING_X,
-      (iy - (ROWS - 1) / 2) * SPACING_Y,
+      (ix - (cols - 1) / 2) * SPACING_X,
+      (iy - (rows - 1) / 2) * SPACING_Y,
       20 - iz * SPACING_Z,
     ];
 
-    for (let iz = 0; iz < SLICES; iz++) {
-      for (let iy = 0; iy < ROWS; iy++) {
-        for (let ix = 0; ix < COLS; ix++) {
+    for (let iz = 0; iz < slices; iz++) {
+      for (let iy = 0; iy < rows; iy++) {
+        for (let ix = 0; ix < cols; ix++) {
           const [x, y, z] = getPos(ix, iy, iz);
           dummy.position.set(x, y, z);
           dummy.scale.setScalar(1);
           dummy.updateMatrix();
           matrices.push(dummy.matrix.clone());
 
-          if (ix < COLS - 1) {
+          if (ix < cols - 1) {
             const [nx, ny, nz] = getPos(ix + 1, iy, iz);
             linePoints.push(x, y, z, nx, ny, nz);
           }
-          if (iy < ROWS - 1) {
+          if (iy < rows - 1) {
             const [nx, ny, nz] = getPos(ix, iy + 1, iz);
             linePoints.push(x, y, z, nx, ny, nz);
           }
-          if (iz < SLICES - 1) {
+          if (iz < slices - 1) {
             const [nx, ny, nz] = getPos(ix, iy, iz + 1);
             linePoints.push(x, y, z, nx, ny, nz);
           }
@@ -111,7 +111,7 @@ export function SystemGrid() {
       count: matrices.length,
       lineMaterial: mat,
     };
-  }, []);
+  }, [cols, rows, slices]);
 
   useEffect(() => {
     const mesh = instancedRef.current;

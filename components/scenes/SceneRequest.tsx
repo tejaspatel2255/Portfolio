@@ -32,7 +32,8 @@ export function SceneRequest() {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReducedMotion || !sectionRef.current) return;
+    const isDesktop = window.matchMedia("(min-width: 768px)").matches;
+    if (prefersReducedMotion || !isDesktop || !sectionRef.current) return;
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
@@ -89,9 +90,9 @@ export function SceneRequest() {
     <section
       ref={sectionRef}
       id="request"
-      className="relative min-h-[220vh]"
+      className="relative min-h-screen md:min-h-[220vh]"
     >
-      <div className="sticky top-0 min-h-screen flex flex-col justify-between px-4 sm:px-8 sm:pr-24 pt-24 pb-10 max-w-6xl mx-auto">
+      <div className="md:sticky md:top-0 min-h-screen flex flex-col justify-between px-4 sm:px-8 sm:pr-24 pt-24 pb-10 max-w-6xl mx-auto">
         <div ref={introRef} className="my-auto py-6">
           <p className="font-mono text-xs uppercase tracking-[0.22em] text-accent mb-4">
             01 / REQUEST // DORMANT NETWORK
@@ -121,7 +122,7 @@ export function SceneRequest() {
                     key={choice.id}
                     type="button"
                     onClick={() => setMode(choice.id)}
-                    className={`text-left px-4 py-3 border transition-colors cursor-pointer ${
+                    className={`text-left px-4 py-3 min-h-[44px] border transition-colors cursor-pointer ${
                       active
                         ? "border-accent bg-accent/10 text-ink-primary"
                         : "border-border-subtle bg-black/80 text-ink-muted hover:border-border-strong hover:text-ink-primary"
@@ -148,10 +149,10 @@ export function SceneRequest() {
         </div>
 
         <div className="flex items-center justify-between border-t border-border-subtle pt-4">
-          <div ref={teaserRef} className="opacity-100 sm:opacity-0">
+          <div ref={teaserRef} className="opacity-100 md:opacity-0">
             <a
               href="#flagships"
-              className="font-mono text-xs sm:text-sm uppercase tracking-[0.18em] text-accent hover:opacity-80 transition-opacity"
+              className="inline-flex items-center min-h-[44px] font-mono text-xs sm:text-sm uppercase tracking-[0.18em] text-accent hover:opacity-80 transition-opacity"
             >
               Next: ERP Nexus →
             </a>
@@ -160,7 +161,7 @@ export function SceneRequest() {
           <a
             ref={scrollHintRef}
             href="#flagships"
-            className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-ink-muted hover:text-accent transition-colors"
+            className="inline-flex items-center gap-2 min-h-[44px] font-mono text-xs uppercase tracking-[0.2em] text-ink-muted hover:text-accent transition-colors"
           >
             <span>Scroll to start</span>
             <ArrowDown className="w-3.5 h-3.5" />

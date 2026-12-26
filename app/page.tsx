@@ -12,10 +12,16 @@ import { SceneResponse } from "@/components/scenes/SceneResponse";
 export default function Home() {
   return (
     <main className="relative min-h-screen bg-black text-foreground">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-accent focus:text-black focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase focus:font-semibold"
+      >
+        Skip to content
+      </a>
       <SystemCanvasLoader />
       <Header />
       <SideHud />
-      <div className="relative z-10">
+      <div id="main-content" className="relative z-10">
         <SceneRequest />
         <SceneFlagships />
         <SceneNetwork />

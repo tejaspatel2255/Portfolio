@@ -326,15 +326,17 @@ function TradingWorld({
 function BlazzeWorld({
   position,
   project,
+  isMobile,
 }: {
   position: [number, number, number];
   project: FlagshipProject;
+  isMobile: boolean;
 }) {
   const globeRef = useRef<THREE.Points>(null);
   const clustersRef = useRef<THREE.Group>(null);
 
   const { globeGeo, clusterPositions } = useMemo(() => {
-    const count = 360;
+    const count = isMobile ? 140 : 360;
     const pts = new Float32Array(count * 3);
     const phi = Math.PI * (3 - Math.sqrt(5));
 
@@ -358,7 +360,7 @@ function BlazzeWorld({
     ];
 
     return { globeGeo: g, clusterPositions: clusters };
-  }, []);
+  }, [isMobile]);
 
   useFrame((_, delta) => {
     const p = THREE.MathUtils.clamp(flagshipProgressRefs[project.id] ?? 0, 0, 1);
@@ -405,7 +407,7 @@ function BlazzeWorld({
   );
 }
 
-export function FlagshipWorlds() {
+export function FlagshipWorlds({ isMobile = false }: { isMobile?: boolean }) {
   const { mode } = useAudience();
 
   const ordered =
@@ -430,7 +432,14 @@ export function FlagshipWorlds() {
         if (project.worldType === "trading") {
           return <TradingWorld key={project.id} position={pos} project={project} />;
         }
-        return <BlazzeWorld key={project.id} position={pos} project={project} />;
+        return (
+          <BlazzeWorld
+            key={project.id}
+            position={pos}
+            project={project}
+            isMobile={isMobile}
+          />
+        );
       })}
     </>
   );

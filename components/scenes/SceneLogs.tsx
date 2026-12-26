@@ -24,9 +24,8 @@ export function SceneLogs() {
       items.forEach((item) => {
         gsap.fromTo(
           item,
-          { opacity: 0.15, y: 18 },
+          { y: 18 },
           {
-            opacity: 1,
             y: 0,
             ease: "none",
             scrollTrigger: {

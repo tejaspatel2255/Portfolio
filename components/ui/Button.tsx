@@ -35,9 +35,9 @@ export function Button({
   };
 
   const sizes = {
-    sm: "text-[11px] px-4 py-2",
-    md: "text-xs px-6 py-3",
-    lg: "text-xs px-8 py-4",
+    sm: "text-[11px] px-4 py-2 min-h-[44px]",
+    md: "text-xs px-6 py-3 min-h-[44px]",
+    lg: "text-xs px-8 py-4 min-h-[48px]",
   };
 
   const classes = cn(baseStyles, variants[variant], sizes[size], className);

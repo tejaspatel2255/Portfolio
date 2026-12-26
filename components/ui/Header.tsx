@@ -65,7 +65,7 @@ export function Header() {
             onClick={() => setIndexOpen((v) => !v)}
             aria-expanded={indexOpen}
             aria-haspopup="menu"
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted hover:text-accent transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-1 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted hover:text-accent transition-colors cursor-pointer whitespace-nowrap"
           >
             <span>Project Index</span>
             {indexOpen ? (
@@ -128,7 +128,7 @@ export function Header() {
           onClick={toggleSound}
           aria-label={soundEnabled ? "Mute system audio" : "Enable system audio"}
           aria-pressed={soundEnabled}
-          className="inline-flex items-center gap-1 border border-border-subtle bg-black px-2 py-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-ink-muted hover:border-accent hover:text-accent transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1 min-h-[40px] border border-border-subtle bg-black px-2.5 py-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-ink-muted hover:border-accent hover:text-accent transition-colors cursor-pointer"
           title={soundEnabled ? "Sound ON" : "Sound OFF"}
         >
           {soundEnabled ? (
@@ -153,7 +153,7 @@ export function Header() {
           href={siteConfig.resumePath}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 border border-accent bg-accent/10 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-accent hover:bg-accent hover:text-accent-foreground transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 min-h-[40px] border border-accent bg-accent/10 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-accent hover:bg-accent hover:text-accent-foreground transition-colors whitespace-nowrap"
         >
           <FileText className="w-3.5 h-3.5" />
           <span>Resume</span>

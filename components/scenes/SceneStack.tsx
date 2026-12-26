@@ -23,10 +23,9 @@ export function SceneStack() {
       layers.forEach((layer, idx) => {
         gsap.fromTo(
           layer,
-          { y: idx * -10, opacity: 0.55 },
+          { y: idx * -10 },
           {
             y: 0,
-            opacity: 1,
             ease: "none",
             scrollTrigger: {
               trigger: sectionRef.current,
