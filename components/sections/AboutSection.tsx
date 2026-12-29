@@ -1,0 +1,74 @@
+import React from "react";
+import Image from "next/image";
+import { Heading } from "@/components/ui/Heading";
+import { certifications } from "@/data/certifications";
+import { aboutData, siteConfig } from "@/data/site";
+
+export function AboutSection() {
+  return (
+    <section
+      id="about"
+      className="py-24 sm:py-32 border-t border-border-subtle"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="lg:col-span-5">
+          <div className="relative w-full max-w-sm aspect-[4/5] rounded-sm border border-border-subtle bg-surface overflow-hidden">
+            <Image
+              src="/images/portrait-cutout.png"
+              alt={siteConfig.name}
+              fill
+              sizes="(max-width: 1024px) 100vw, 384px"
+              className="object-contain object-bottom"
+            />
+          </div>
+        </div>
+
+        <div className="lg:col-span-7">
+          <p className="font-mono text-xs tracking-wide text-accent mb-3">
+            05 · About
+          </p>
+          <Heading tag="h2" size="h1" className="text-ink-primary">
+            Engineer in training, shipping practical software.
+          </Heading>
+
+          <p className="mt-6 text-base sm:text-lg text-ink-secondary leading-relaxed">
+            {aboutData.bio}
+          </p>
+
+          <div className="mt-6 flex flex-wrap gap-6 font-mono text-xs text-ink-muted">
+            <span>
+              CGPA: <strong className="text-ink-primary">8.97</strong>
+            </span>
+            <span>Location: {siteConfig.location}</span>
+          </div>
+
+          <div className="mt-12">
+            <h3 className="font-mono text-xs tracking-wide text-accent mb-4">
+              Certifications
+            </h3>
+            <div className="divide-y divide-border-subtle border-y border-border-subtle">
+              {certifications.map((cert) => (
+                <div
+                  key={cert.id}
+                  className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1"
+                >
+                  <div>
+                    <p className="text-sm font-medium text-ink-primary">
+                      {cert.title}
+                    </p>
+                    <p className="font-mono text-xs text-ink-muted">
+                      {cert.issuer}
+                    </p>
+                  </div>
+                  <span className="font-mono text-xs text-ink-muted shrink-0">
+                    {cert.date}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
