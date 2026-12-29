@@ -23,7 +23,7 @@ export function AboutSection() {
           </div>
         </div>
 
-        <div className="lg:col-span-7">
+        <div data-reveal className="lg:col-span-7">
           <p className="font-mono text-xs tracking-wide text-accent mb-3">
             05 · About
           </p>

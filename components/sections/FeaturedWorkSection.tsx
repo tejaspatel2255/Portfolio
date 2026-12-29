@@ -9,7 +9,7 @@ export function FeaturedWorkSection() {
   return (
     <section id="work" className="py-24 sm:py-36">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        <div className="max-w-2xl mb-16 sm:mb-24">
+        <div data-reveal className="max-w-2xl mb-16 sm:mb-24">
           <p className="font-mono text-xs tracking-wide text-accent mb-3">
             01 · Featured work
           </p>
@@ -32,11 +32,15 @@ export function FeaturedWorkSection() {
               >
                 {/* Plain browser frame with large real screenshot */}
                 <div
-                  className={`lg:col-span-7 ${
+                  className={`lg:col-span-7 [perspective:1200px] ${
                     flip ? "lg:order-2" : "lg:order-1"
                   }`}
                 >
-                  <div className="rounded-sm border border-border-strong bg-background overflow-hidden">
+                  <div
+                    data-project-frame
+                    data-tilt-dir={flip ? "right" : "left"}
+                    className="rounded-sm border border-border-strong bg-background overflow-hidden"
+                  >
                     <div className="h-8 bg-surface border-b border-border-subtle px-3.5 flex items-center justify-between gap-4">
                       <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
                         <span className="w-2 h-2 rounded-full bg-border-strong" />
@@ -65,6 +69,7 @@ export function FeaturedWorkSection() {
 
                 {/* Project summary & verified facts */}
                 <div
+                  data-reveal
                   className={`lg:col-span-5 ${
                     flip ? "lg:order-1" : "lg:order-2"
                   }`}

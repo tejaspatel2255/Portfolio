@@ -77,16 +77,18 @@ export function ContactSection() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         <div className="lg:col-span-7">
-          <p className="font-mono text-xs tracking-wide text-accent mb-3">
-            06 · Contact
-          </p>
-          <Heading tag="h2" size="h1" className="text-ink-primary">
-            Let&apos;s build or work together.
-          </Heading>
-          <p className="mt-4 text-base sm:text-lg text-ink-muted max-w-xl leading-relaxed">
-            Looking for a Software Engineer role (full-stack or AI-focused).
-            Reach out by form, email, or WhatsApp.
-          </p>
+          <div data-reveal>
+            <p className="font-mono text-xs tracking-wide text-accent mb-3">
+              06 · Contact
+            </p>
+            <Heading tag="h2" size="h1" className="text-ink-primary">
+              Let&apos;s build or work together.
+            </Heading>
+            <p className="mt-4 text-base sm:text-lg text-ink-muted max-w-xl leading-relaxed">
+              Looking for a Software Engineer role (full-stack or AI-focused).
+              Reach out by form, email, or WhatsApp.
+            </p>
+          </div>
 
           <form
             onSubmit={handleSubmit}

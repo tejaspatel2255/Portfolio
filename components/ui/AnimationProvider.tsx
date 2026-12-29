@@ -101,6 +101,53 @@ export default function AnimationProvider({
       };
     }
 
+    // Restrained one-time reveals (< 0.6s) for headings & facts
+    const revealEls = document.querySelectorAll<HTMLElement>("[data-reveal]");
+    revealEls.forEach((el) => {
+      const tween = gsap.fromTo(
+        el,
+        { y: 16, opacity: 0.85 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.45,
+          ease: "power2.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 90%",
+            once: true,
+          },
+        }
+      );
+      if (tween.scrollTrigger) triggers.push(tween.scrollTrigger);
+    });
+
+    // Featured project screenshots: start tilted in 3D, settle flat once as they enter
+    const frameEls = document.querySelectorAll<HTMLElement>("[data-project-frame]");
+    frameEls.forEach((el) => {
+      const dir = el.dataset.tiltDir === "right" ? 6 : -6;
+      const tween = gsap.fromTo(
+        el,
+        { rotateX: 8, rotateY: dir, y: 20, opacity: 0.9 },
+        {
+          rotateX: 0,
+          rotateY: 0,
+          y: 0,
+          opacity: 1,
+          duration: 0.55,
+          ease: "power2.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 86%",
+            once: true,
+          },
+        }
+      );
+      if (tween.scrollTrigger) triggers.push(tween.scrollTrigger);
+    });
+
     const instance = new Lenis({
       duration: 1.1,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),

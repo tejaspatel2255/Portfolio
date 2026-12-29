@@ -15,7 +15,7 @@ export function ExperienceSection() {
       className="py-24 sm:py-32 border-t border-border-subtle"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        <div className="max-w-2xl mb-14">
+        <div data-reveal className="max-w-2xl mb-14">
           <p className="font-mono text-xs tracking-wide text-accent mb-3">
             03 · Experience & Education
           </p>

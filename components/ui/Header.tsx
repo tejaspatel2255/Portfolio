@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { siteConfig } from "@/data/site";
+import { scrollProgressRef } from "@/lib/scrollProgress";
 
 const NAV_LINKS = [
   { href: "#work", label: "Work" },
@@ -14,6 +15,25 @@ const NAV_LINKS = [
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReducedMotion) return;
+
+    let rafId = 0;
+    const updateLine = () => {
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${scrollProgressRef.current})`;
+      }
+      rafId = requestAnimationFrame(updateLine);
+    };
+
+    rafId = requestAnimationFrame(updateLine);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border-subtle bg-background">
@@ -80,6 +100,18 @@ export function Header() {
           ))}
         </nav>
       )}
+
+      {/* Thin scroll progress line */}
+      <div
+        aria-hidden="true"
+        className="w-full h-[2px] bg-transparent overflow-hidden"
+      >
+        <div
+          ref={progressBarRef}
+          className="w-full h-full bg-accent origin-left"
+          style={{ transform: "scaleX(0)" }}
+        />
+      </div>
     </header>
   );
 }
