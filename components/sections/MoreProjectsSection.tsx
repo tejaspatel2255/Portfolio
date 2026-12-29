@@ -40,7 +40,8 @@ function matchesFilter(proj: NetworkProject, filter: FilterKey): boolean {
 
 export function MoreProjectsSection() {
   const [filter, setFilter] = useState<FilterKey>("all");
-  const filtered = otherProjects.filter((p) => matchesFilter(p, filter));
+  const resumeProjects = otherProjects.filter((p) => p.inResume);
+  const filtered = resumeProjects.filter((p) => matchesFilter(p, filter));
 
   return (
     <section
@@ -141,6 +142,11 @@ export function MoreProjectsSection() {
                     <span>Code</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </a>
+                )}
+                {!proj.demoUrl && !proj.githubUrl && (
+                  <span className="font-mono text-xs text-ink-muted">
+                    {proj.status === "In Progress" ? "In development" : "Resume summary"}
+                  </span>
                 )}
               </div>
             </div>

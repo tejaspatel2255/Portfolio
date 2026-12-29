@@ -101,15 +101,14 @@ export default function AnimationProvider({
       };
     }
 
-    // Restrained one-time reveals (< 0.6s) for headings & facts
+    // Restrained one-time reveals (< 0.6s) for headings & facts (full opacity preserves WCAG contrast)
     const revealEls = document.querySelectorAll<HTMLElement>("[data-reveal]");
     revealEls.forEach((el) => {
       const tween = gsap.fromTo(
         el,
-        { y: 16, opacity: 0.85 },
+        { y: 16 },
         {
           y: 0,
-          opacity: 1,
           duration: 0.45,
           ease: "power2.out",
           clearProps: "transform",
@@ -123,19 +122,20 @@ export default function AnimationProvider({
       if (tween.scrollTrigger) triggers.push(tween.scrollTrigger);
     });
 
-    // Featured project screenshots: start tilted in 3D, settle flat once as they enter
+    // Featured project screenshots: subtle 3D tilt on desktop, flat Y-reveal on phones
+    const isPhone = window.matchMedia("(max-width: 767px)").matches;
     const frameEls = document.querySelectorAll<HTMLElement>("[data-project-frame]");
     frameEls.forEach((el) => {
       const dir = el.dataset.tiltDir === "right" ? 6 : -6;
+      const fromVars = isPhone ? { y: 14 } : { rotateX: 8, rotateY: dir, y: 20 };
       const tween = gsap.fromTo(
         el,
-        { rotateX: 8, rotateY: dir, y: 20, opacity: 0.9 },
+        fromVars,
         {
           rotateX: 0,
           rotateY: 0,
           y: 0,
-          opacity: 1,
-          duration: 0.55,
+          duration: isPhone ? 0.35 : 0.55,
           ease: "power2.out",
           clearProps: "transform",
           scrollTrigger: {
@@ -147,6 +147,13 @@ export default function AnimationProvider({
       );
       if (tween.scrollTrigger) triggers.push(tween.scrollTrigger);
     });
+
+    // Use native touch scrolling on phones (< 768px) to reduce mobile TBT
+    if (isPhone) {
+      return () => {
+        triggers.forEach((t) => t.kill());
+      };
+    }
 
     const instance = new Lenis({
       duration: 1.1,

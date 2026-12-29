@@ -189,7 +189,6 @@ export const otherProjects: NetworkProject[] = [
     techSummary:
       "Symptom triage assistant built with FastAPI, React, Groq Llama 3, and PDF report export.",
     tags: ["FastAPI", "React", "Groq (Llama 3)", "PDF"],
-    githubUrl: "https://github.com/tejaspatel2255/HealthCompanion-AI-Triage-Assistant",
     category: "personal",
     inResume: true,
   },
