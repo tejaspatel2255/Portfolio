@@ -73,9 +73,9 @@ export function ContactSection() {
   return (
     <footer
       id="contact"
-      className="py-24 sm:py-32 border-t border-border-subtle"
+      className="py-24 sm:py-36 border-t border-border-subtle"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         <div className="lg:col-span-7">
           <p className="font-mono text-xs tracking-wide text-accent mb-3">
             06 · Contact
@@ -83,7 +83,7 @@ export function ContactSection() {
           <Heading tag="h2" size="h1" className="text-ink-primary">
             Let&apos;s build or work together.
           </Heading>
-          <p className="mt-4 text-base text-ink-muted max-w-xl leading-relaxed">
+          <p className="mt-4 text-base sm:text-lg text-ink-muted max-w-xl leading-relaxed">
             Looking for a Software Engineer role (full-stack or AI-focused).
             Reach out by form, email, or WhatsApp.
           </p>
@@ -225,7 +225,7 @@ export function ContactSection() {
           </div>
         </div>
 
-        {/* Right 5 columns reserved for the 3D layers coming back together at the end */}
+        {/* Right 5 columns reserved for the 3D layers reuniting at the end */}
         <div className="hidden lg:block lg:col-span-5" aria-hidden="true" />
       </div>
     </footer>

@@ -29,9 +29,9 @@ export function HowIBuildSection() {
   return (
     <section
       id="how-i-build"
-      className="py-24 sm:py-32 border-t border-border-subtle"
+      className="py-24 sm:py-36 border-t border-border-subtle"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         <div className="lg:col-span-7">
           <p className="font-mono text-xs tracking-wide text-accent mb-3">
             02 · How I build
@@ -39,9 +39,9 @@ export function HowIBuildSection() {
           <Heading tag="h2" size="h1" className="text-ink-primary">
             Four solid layers behind every product.
           </Heading>
-          <p className="mt-4 text-base text-ink-muted max-w-xl leading-relaxed">
-            As you scroll, the architecture separates into the four layers I
-            work across from interface down to storage.
+          <p className="mt-4 text-base sm:text-lg text-ink-muted max-w-xl leading-relaxed">
+            Every system I ship is organized into four clean layers from the
+            user interface down to storage.
           </p>
 
           <div className="mt-12 divide-y divide-border-subtle border-y border-border-subtle">
@@ -55,7 +55,7 @@ export function HowIBuildSection() {
                     0{idx + 1}
                   </span>
                 </div>
-                <p className="mt-2 text-sm sm:text-base text-ink-muted">
+                <p className="mt-2 text-sm sm:text-base text-ink-muted leading-relaxed">
                   {layer.summary}
                 </p>
                 <p className="mt-3 font-mono text-xs text-ink-secondary leading-relaxed">
@@ -67,7 +67,7 @@ export function HowIBuildSection() {
         </div>
 
         <div
-          className={`lg:col-span-5 flex justify-center lg:justify-end pt-6 ${
+          className={`lg:col-span-5 lg:sticky lg:top-24 flex justify-center lg:justify-end pt-4 ${
             can3D ? "lg:hidden" : ""
           }`}
         >

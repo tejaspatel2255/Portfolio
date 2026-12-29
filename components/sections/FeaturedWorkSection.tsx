@@ -7,9 +7,9 @@ import { flagshipProjects } from "@/data/projects";
 
 export function FeaturedWorkSection() {
   return (
-    <section id="work" className="py-24 sm:py-32">
+    <section id="work" className="py-24 sm:py-36">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        <div className="max-w-2xl mb-16 sm:mb-20">
+        <div className="max-w-2xl mb-16 sm:mb-24">
           <p className="font-mono text-xs tracking-wide text-accent mb-3">
             01 · Featured work
           </p>
@@ -18,104 +18,117 @@ export function FeaturedWorkSection() {
           </Heading>
         </div>
 
-        <div className="space-y-24 sm:space-y-32">
-          {flagshipProjects.map((project, idx) => (
-            <article
-              key={project.id}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center pt-12 border-t border-border-subtle"
-            >
-              <div className="lg:col-span-7">
-                {project.screenshotUrl ? (
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm border border-border-subtle bg-surface">
-                    <Image
-                      src={project.screenshotUrl}
-                      alt={`${project.name} live screenshot`}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 58vw"
-                      className="object-cover object-top"
-                    />
-                  </div>
-                ) : (
-                  <div className="aspect-[16/10] w-full rounded-sm border border-border-subtle bg-surface flex flex-col justify-between p-8 sm:p-10">
-                    <div className="font-mono text-xs text-ink-muted">
-                      {project.clientLabel ?? `Project 0${idx + 1}`}
-                    </div>
-                    <div>
-                      <p className="font-sans text-2xl sm:text-3xl font-semibold text-ink-primary max-w-md">
-                        {project.name}
-                      </p>
-                      <p className="mt-3 font-mono text-xs text-ink-muted max-w-md">
-                        {project.id === "erp-nexus"
-                          ? "Live deployment opens on a credentialed login screen; source repository and architecture details are public."
-                          : "Live URL pending redeployment; full source code and Playwright verification results are on GitHub."}
-                      </p>
-                    </div>
-                    <div className="font-mono text-xs text-accent">
-                      {project.highlights.join(" · ")}
-                    </div>
-                  </div>
-                )}
-              </div>
+        <div className="space-y-24 sm:space-y-36">
+          {flagshipProjects.map((project, idx) => {
+            const flip = idx % 2 === 1;
+            const hostLabel = project.demoUrl
+              ? project.demoUrl.replace(/^https?:\/\//, "")
+              : project.githubUrl?.replace(/^https?:\/\//, "") ?? project.name;
 
-              <div className="lg:col-span-5">
-                <div className="font-mono text-xs text-ink-muted mb-3">
-                  0{idx + 1} {project.clientLabel ? `· ${project.clientLabel}` : ""}
+            return (
+              <article
+                key={project.id}
+                className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center pt-12 sm:pt-16 border-t border-border-subtle"
+              >
+                {/* Plain browser frame with large real screenshot */}
+                <div
+                  className={`lg:col-span-7 ${
+                    flip ? "lg:order-2" : "lg:order-1"
+                  }`}
+                >
+                  <div className="rounded-sm border border-border-strong bg-background overflow-hidden">
+                    <div className="h-8 bg-surface border-b border-border-subtle px-3.5 flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+                        <span className="w-2 h-2 rounded-full bg-border-strong" />
+                        <span className="w-2 h-2 rounded-full bg-border-strong" />
+                        <span className="w-2 h-2 rounded-full bg-border-strong" />
+                      </div>
+                      <span className="font-mono text-[11px] text-ink-muted truncate">
+                        {hostLabel}
+                      </span>
+                      <span className="w-6 shrink-0" aria-hidden="true" />
+                    </div>
+
+                    {project.screenshotUrl && (
+                      <div className="relative aspect-[16/10] w-full bg-background">
+                        <Image
+                          src={project.screenshotUrl}
+                          alt={`${project.name} screenshot`}
+                          fill
+                          sizes="(max-width: 1024px) 100vw, 58vw"
+                          className="object-contain object-center"
+                        />
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                <Heading tag="h3" size="h2" className="text-ink-primary">
-                  {project.name}
-                </Heading>
+                {/* Project summary & verified facts */}
+                <div
+                  className={`lg:col-span-5 ${
+                    flip ? "lg:order-1" : "lg:order-2"
+                  }`}
+                >
+                  <div className="font-mono text-xs text-ink-muted mb-3">
+                    0{idx + 1}{" "}
+                    {project.clientLabel ? `· ${project.clientLabel}` : ""}
+                  </div>
 
-                <p className="mt-4 text-base text-ink-secondary leading-relaxed">
-                  {project.plainEnglish}
-                </p>
+                  <Heading tag="h3" size="h2" className="text-ink-primary">
+                    {project.name}
+                  </Heading>
 
-                <p className="mt-3 text-sm text-ink-muted leading-relaxed">
-                  {project.whatIBuilt}
-                </p>
+                  <p className="mt-4 text-base sm:text-lg text-ink-secondary leading-relaxed">
+                    {project.plainEnglish}
+                  </p>
 
-                <ul className="mt-5 space-y-1.5 text-sm text-ink-primary">
-                  {project.highlights.map((fact) => (
-                    <li key={fact} className="flex items-start gap-2">
-                      <span className="text-accent font-mono">·</span>
-                      <span>{fact}</span>
-                    </li>
-                  ))}
-                </ul>
+                  <p className="mt-3 text-sm sm:text-base text-ink-muted leading-relaxed">
+                    {project.whatIBuilt}
+                  </p>
 
-                <p className="mt-5 font-mono text-xs text-ink-muted">
-                  {project.tags.join(" · ")}
-                </p>
+                  <ul className="mt-5 space-y-2 text-sm font-medium text-ink-primary">
+                    {project.highlights.map((fact) => (
+                      <li key={fact} className="flex items-start gap-2.5">
+                        <span className="text-accent font-mono">·</span>
+                        <span>{fact}</span>
+                      </li>
+                    ))}
+                  </ul>
 
-                <div className="mt-7 flex flex-wrap gap-3">
-                  {project.demoUrl && (
-                    <Button
-                      href={project.demoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      variant="primary"
-                      size="md"
-                    >
-                      <span>Live site</span>
-                      <ArrowUpRight className="w-4 h-4" />
-                    </Button>
-                  )}
-                  {project.githubUrl && (
-                    <Button
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      variant="outline"
-                      size="md"
-                    >
-                      <span>Source code</span>
-                      <ArrowUpRight className="w-4 h-4" />
-                    </Button>
-                  )}
+                  <p className="mt-6 font-mono text-xs text-ink-muted leading-relaxed">
+                    {project.tags.join(" · ")}
+                  </p>
+
+                  <div className="mt-7 flex flex-wrap gap-3">
+                    {project.demoUrl && (
+                      <Button
+                        href={project.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        variant="primary"
+                        size="md"
+                      >
+                        <span>Live site</span>
+                        <ArrowUpRight className="w-4 h-4" />
+                      </Button>
+                    )}
+                    {project.githubUrl && (
+                      <Button
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        variant="outline"
+                        size="md"
+                      >
+                        <span>Source code</span>
+                        <ArrowUpRight className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>
