@@ -1,0 +1,79 @@
+"use client";
+
+import React, { useSyncExternalStore } from "react";
+import { Heading } from "@/components/ui/Heading";
+import { StaticLayersFallback } from "@/components/canvas/StaticLayersFallback";
+import { architectureLayers } from "@/data/skills";
+
+function subscribe() {
+  return () => {};
+}
+
+function has3DSupport(): boolean {
+  if (typeof window === "undefined") return false;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  try {
+    const c = document.createElement("canvas");
+    return !!(
+      window.WebGLRenderingContext &&
+      (c.getContext("webgl") || c.getContext("experimental-webgl"))
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function HowIBuildSection() {
+  const can3D = useSyncExternalStore(subscribe, has3DSupport, () => false);
+
+  return (
+    <section
+      id="how-i-build"
+      className="py-24 sm:py-32 border-t border-border-subtle"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="lg:col-span-7">
+          <p className="font-mono text-xs tracking-wide text-accent mb-3">
+            02 · How I build
+          </p>
+          <Heading tag="h2" size="h1" className="text-ink-primary">
+            Four solid layers behind every product.
+          </Heading>
+          <p className="mt-4 text-base text-ink-muted max-w-xl leading-relaxed">
+            As you scroll, the architecture separates into the four layers I
+            work across from interface down to storage.
+          </p>
+
+          <div className="mt-12 divide-y divide-border-subtle border-y border-border-subtle">
+            {architectureLayers.map((layer, idx) => (
+              <div key={layer.id} className="py-7">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="font-sans text-xl sm:text-2xl font-semibold text-ink-primary">
+                    {layer.name}
+                  </h3>
+                  <span className="font-mono text-xs text-accent">
+                    0{idx + 1}
+                  </span>
+                </div>
+                <p className="mt-2 text-sm sm:text-base text-ink-muted">
+                  {layer.summary}
+                </p>
+                <p className="mt-3 font-mono text-xs text-ink-secondary leading-relaxed">
+                  {layer.skills.join(" · ")}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div
+          className={`lg:col-span-5 flex justify-center lg:justify-end pt-6 ${
+            can3D ? "lg:hidden" : ""
+          }`}
+        >
+          <StaticLayersFallback separated />
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,22 +1,19 @@
 import type { Metadata } from "next";
-import { Archivo, IBM_Plex_Mono } from "next/font/google";
+import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import AnimationProvider from "@/components/ui/AnimationProvider";
-import { AudienceProvider } from "@/components/ui/AudienceContext";
-import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
-import { AgentCliModal } from "@/components/ui/AgentCliModal";
 import { siteConfig } from "@/data/site";
 
-const archivo = Archivo({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["600", "700", "800", "900"],
-});
-
-const ibmPlexMono = IBM_Plex_Mono({
-  variable: "--font-mono",
+const instrumentSans = Instrument_Sans({
+  variable: "--font-sans",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -26,12 +23,12 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.name}`,
   },
   description:
-    "Final-year B.Tech Computer Science student (CGPA 8.97) building full-stack web applications (React, TypeScript, Next.js, Node.js, PostgreSQL/Supabase) and practical AI systems (Python, FastAPI, LLM APIs).",
+    "Final-year B.Tech Computer Science student (CGPA 8.97) building full-stack products (React, TypeScript, Next.js, Node.js, PostgreSQL) and applied AI systems (Python, FastAPI, LLM APIs).",
   keywords: [
     siteConfig.name,
     "Software Engineer",
     "Full-Stack Developer",
-    "AI Engineer",
+    "Applied AI",
     "React Developer",
     "Next.js Developer",
     "TypeScript",
@@ -58,14 +55,14 @@ export const metadata: Metadata = {
     url: siteConfig.siteUrl,
     title: `${siteConfig.name} — ${siteConfig.role}`,
     description:
-      "Final-year B.Tech Computer Science student (CGPA 8.97) building full-stack web applications and practical AI systems.",
+      "Built and Shipped: Full-stack web applications and applied AI systems by Tejas Patel.",
     siteName: `${siteConfig.name} Portfolio`,
   },
   twitter: {
     card: "summary_large_image",
     title: `${siteConfig.name} — ${siteConfig.role}`,
     description:
-      "Final-year B.Tech Computer Science student (CGPA 8.97) building full-stack web applications and practical AI systems.",
+      "Built and Shipped: Full-stack web applications and applied AI systems by Tejas Patel.",
   },
 };
 
@@ -102,7 +99,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${ibmPlexMono.variable} antialiased`}
+      className={`${instrumentSans.variable} ${jetbrainsMono.variable} antialiased`}
     >
       <head>
         <script
@@ -110,12 +107,8 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-full bg-background text-foreground selection:bg-accent selection:text-accent-foreground font-mono overflow-x-clip">
-        <AudienceProvider>
-          <ScrollProgressBar />
-          <AgentCliModal />
-          <AnimationProvider>{children}</AnimationProvider>
-        </AudienceProvider>
+      <body className="min-h-full bg-background text-foreground selection:bg-accent selection:text-accent-foreground font-sans overflow-x-clip">
+        <AnimationProvider>{children}</AnimationProvider>
       </body>
     </html>
   );

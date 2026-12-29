@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --color-background: #000000;
-  --color-foreground: #F5F5F5;
-  --color-surface: #0A0A0C;
-  --color-surface-hover: #141418;
-  --color-accent: #3DF5C5;
-  --color-accent-foreground: #000000;
-  --color-ink-primary: #F5F5F5;
-  --color-ink-secondary: #B8BDC6;
-  --color-ink-muted: #8A8F98;
-  --color-border-subtle: rgba(245, 245, 245, 0.12);
-  --color-border-strong: rgba(245, 245, 245, 0.28);
+  --color-background: #F7F6F2;
+  --color-foreground: #111113;
+  --color-surface: #EFECE4;
+  --color-surface-hover: #E5E1D6;
+  --color-accent: #2743E3;
+  --color-accent-foreground: #FFFFFF;
+  --color-ink-primary: #111113;
+  --color-ink-secondary: #2B2C30;
+  --color-ink-muted: #5F6066;
+  --color-border-subtle: rgba(17, 17, 19, 0.12);
+  --color-border-strong: rgba(17, 17, 19, 0.28);
 }
 
 @theme {
@@ -27,25 +27,22 @@
   --color-border-subtle: var(--color-border-subtle);
   --color-border-strong: var(--color-border-strong);
 
-  --font-display: var(--font-display), sans-serif;
-  --font-body: var(--font-mono), monospace;
+  --font-sans: var(--font-sans), system-ui, sans-serif;
   --font-mono: var(--font-mono), monospace;
 }
 
-/* Base resets & styles */
 html {
-  background-color: #000000;
-  color: #F5F5F5;
+  background-color: #F7F6F2;
+  color: #111113;
 }
 
 body {
-  background-color: #000000;
-  color: #F5F5F5;
-  font-family: var(--font-mono), monospace;
+  background-color: #F7F6F2;
+  color: #111113;
+  font-family: var(--font-sans), system-ui, sans-serif;
   overflow-x: clip;
 }
 
-/* Custom lenis smooth scroll requirements */
 html.lenis,
 html.lenis body {
   height: auto;
@@ -63,12 +60,7 @@ html.lenis body {
   overflow: hidden;
 }
 
-.lenis-scrolling iframe {
-  pointer-events: none;
-}
-
-/* Custom focus visible keyboard rings */
 *:focus-visible {
   outline: 2px solid var(--color-accent) !important;
-  outline-offset: 4px !important;
+  outline-offset: 3px !important;
 }

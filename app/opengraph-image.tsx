@@ -21,59 +21,36 @@ export default async function Image() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#000000",
-          color: "#F5F5F5",
-          padding: "60px 80px",
+          backgroundColor: "#F7F6F2",
+          color: "#111113",
+          padding: "64px 80px",
           fontFamily: "sans-serif",
           position: "relative",
         }}
       >
         <div
           style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundImage:
-              "radial-gradient(circle at 2px 2px, rgba(61, 245, 197, 0.16) 1px, transparent 0)",
-            backgroundSize: "36px 36px",
-            opacity: 0.7,
-          }}
-        />
-
-        <div
-          style={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
             width: "100%",
-            zIndex: 10,
           }}
         >
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "12px",
-              padding: "10px 20px",
-              border: "1px solid rgba(61, 245, 197, 0.4)",
-              backgroundColor: "rgba(61, 245, 197, 0.08)",
-              color: "#3DF5C5",
+              gap: "10px",
               fontSize: "15px",
-              fontWeight: 700,
-              letterSpacing: "2px",
+              fontWeight: 600,
+              letterSpacing: "0.08em",
+              color: "#2743E3",
             }}
           >
-            <div
-              style={{
-                width: "10px",
-                height: "10px",
-                borderRadius: "50%",
-                backgroundColor: "#3DF5C5",
-              }}
-            />
-            INSIDE THE SYSTEM // {location.toUpperCase()}
+            Built and Shipped · {location}
+          </div>
+          <div style={{ fontSize: "15px", color: "#5F6066", fontFamily: "monospace" }}>
+            CGPA 8.97 · B.Tech CSE
           </div>
         </div>
 
@@ -82,39 +59,37 @@ export default async function Image() {
             display: "flex",
             flexDirection: "column",
             gap: "16px",
-            zIndex: 10,
           }}
         >
           <div
             style={{
-              fontSize: "92px",
-              fontWeight: 900,
-              lineHeight: 0.92,
-              letterSpacing: "-3px",
-              color: "#F5F5F5",
+              fontSize: "88px",
+              fontWeight: 700,
+              lineHeight: 0.96,
+              letterSpacing: "-2.5px",
+              color: "#111113",
             }}
           >
-            {name.toUpperCase()}
+            {name}
           </div>
           <div
             style={{
               fontSize: "30px",
-              fontWeight: 700,
-              color: "#3DF5C5",
-              letterSpacing: "-0.5px",
+              fontWeight: 600,
+              color: "#2743E3",
             }}
           >
-            {role.toUpperCase()}
+            {role}
           </div>
           <div
             style={{
               fontSize: "21px",
-              color: "#8A8F98",
-              maxWidth: "900px",
+              color: "#5F6066",
+              maxWidth: "880px",
               lineHeight: 1.45,
             }}
           >
-            I build full-stack products and applied AI systems. Don&apos;t just read my work. Try it.
+            Final-year B.Tech Computer Science student building full-stack products and applied AI systems.
           </div>
         </div>
 
@@ -124,15 +99,14 @@ export default async function Image() {
             justifyContent: "space-between",
             alignItems: "center",
             width: "100%",
-            borderTop: "1px solid rgba(245, 245, 245, 0.16)",
+            borderTop: "1px solid rgba(17, 17, 19, 0.14)",
             paddingTop: "24px",
-            zIndex: 10,
           }}
         >
-          <div style={{ fontSize: "16px", color: "#F5F5F5", fontFamily: "monospace" }}>
+          <div style={{ fontSize: "16px", color: "#111113", fontFamily: "monospace" }}>
             {githubUrl.replace("https://", "")}
           </div>
-          <div style={{ fontSize: "16px", color: "#F5F5F5", fontFamily: "monospace" }}>
+          <div style={{ fontSize: "16px", color: "#111113", fontFamily: "monospace" }}>
             {linkedinUrl.replace("https://", "")}
           </div>
         </div>

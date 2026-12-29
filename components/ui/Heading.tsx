@@ -16,10 +16,10 @@ export function Heading({
 }: HeadingProps) {
   const sizes = {
     display:
-      "font-display uppercase tracking-[-0.03em] leading-[0.92] text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black",
-    h1: "font-display uppercase tracking-[-0.025em] leading-[0.95] text-3xl sm:text-5xl md:text-6xl font-extrabold",
-    h2: "font-display uppercase tracking-[-0.02em] leading-[1.0] text-2xl sm:text-4xl md:text-5xl font-bold",
-    h3: "font-display uppercase tracking-[-0.015em] leading-[1.1] text-xl sm:text-2xl font-bold",
+      "font-sans tracking-[-0.035em] leading-[0.95] text-[44px] sm:text-7xl lg:text-[92px] font-bold",
+    h1: "font-sans tracking-[-0.03em] leading-[1.02] text-3xl sm:text-5xl lg:text-6xl font-bold",
+    h2: "font-sans tracking-[-0.025em] leading-[1.08] text-2xl sm:text-4xl font-semibold",
+    h3: "font-sans tracking-[-0.015em] leading-[1.2] text-xl sm:text-2xl font-semibold",
   };
 
   return <Tag className={cn(sizes[size], className)}>{children}</Tag>;

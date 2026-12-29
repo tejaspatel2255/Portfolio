@@ -9,12 +9,7 @@ import React, {
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import {
-  flagshipProgressRefs,
-  requestProgressRef,
-  scrollProgressRef,
-  stackProgressRef,
-} from "@/lib/scrollProgress";
+import { layersProgressRef, scrollProgressRef } from "@/lib/scrollProgress";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -60,52 +55,20 @@ export default function AnimationProvider({
       })
     );
 
-    const requestEl = document.getElementById("request");
-    if (requestEl) {
+    const buildEl = document.getElementById("how-i-build");
+    if (buildEl) {
       triggers.push(
         ScrollTrigger.create({
-          trigger: requestEl,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: true,
-          onUpdate: (self) => {
-            requestProgressRef.current = self.progress;
-          },
-        })
-      );
-    }
-
-    const stackEl = document.getElementById("stack");
-    if (stackEl) {
-      triggers.push(
-        ScrollTrigger.create({
-          trigger: stackEl,
+          trigger: buildEl,
           start: "top bottom",
           end: "bottom top",
           scrub: true,
           onUpdate: (self) => {
-            stackProgressRef.current = self.progress;
+            layersProgressRef.current = self.progress;
           },
         })
       );
     }
-
-    const flagshipEls = document.querySelectorAll<HTMLElement>("[data-flagship-id]");
-    flagshipEls.forEach((el) => {
-      const id = el.dataset.flagshipId;
-      if (!id) return;
-      triggers.push(
-        ScrollTrigger.create({
-          trigger: el,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: true,
-          onUpdate: (self) => {
-            flagshipProgressRefs[id] = self.progress;
-          },
-        })
-      );
-    });
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -118,13 +81,13 @@ export default function AnimationProvider({
     }
 
     const instance = new Lenis({
-      duration: 1.15,
+      duration: 1.1,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
       wheelMultiplier: 1,
-      touchMultiplier: 1.5,
+      touchMultiplier: 1.4,
     });
 
     currentLenis = instance;

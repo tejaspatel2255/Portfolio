@@ -1,0 +1,62 @@
+import React from "react";
+import { Heading } from "@/components/ui/Heading";
+import { experienceLogs } from "@/data/experience";
+
+const TYPE_LABELS = {
+  work: "Experience",
+  hackathon: "Hackathon",
+  education: "Education",
+};
+
+export function ExperienceSection() {
+  return (
+    <section
+      id="experience"
+      className="py-24 sm:py-32 border-t border-border-subtle"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <div className="max-w-2xl mb-14">
+          <p className="font-mono text-xs tracking-wide text-accent mb-3">
+            03 · Experience & Education
+          </p>
+          <Heading tag="h2" size="h1" className="text-ink-primary">
+            Internships, client work, hackathons, and degree.
+          </Heading>
+        </div>
+
+        <div className="divide-y divide-border-subtle border-y border-border-subtle">
+          {experienceLogs.map((entry) => (
+            <article
+              key={entry.id}
+              className="py-8 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-start"
+            >
+              <div className="md:col-span-3">
+                <div className="font-mono text-xs text-accent">
+                  {TYPE_LABELS[entry.type]}
+                </div>
+                <div className="mt-1 font-mono text-xs text-ink-muted">
+                  {entry.period}
+                </div>
+              </div>
+
+              <div className="md:col-span-9">
+                <h3 className="font-sans text-lg sm:text-xl font-semibold text-ink-primary">
+                  {entry.role}
+                </h3>
+                <p className="mt-0.5 text-sm font-medium text-ink-muted">
+                  {entry.organization}
+                </p>
+                <p className="mt-3 text-sm sm:text-base text-ink-secondary leading-relaxed max-w-3xl">
+                  {entry.plainEnglish}
+                </p>
+                <p className="mt-3 font-mono text-xs text-ink-muted">
+                  {entry.tags.join(" · ")}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
