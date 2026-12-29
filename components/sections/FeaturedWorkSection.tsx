@@ -70,6 +70,10 @@ export function FeaturedWorkSection() {
                   {project.plainEnglish}
                 </p>
 
+                <p className="mt-3 text-sm text-ink-muted leading-relaxed">
+                  {project.whatIBuilt}
+                </p>
+
                 <ul className="mt-5 space-y-1.5 text-sm text-ink-primary">
                   {project.highlights.map((fact) => (
                     <li key={fact} className="flex items-start gap-2">

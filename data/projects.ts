@@ -9,6 +9,7 @@ export interface FlagshipProject {
   num: string;
   name: string;
   plainEnglish: string;
+  whatIBuilt: string;
   techSummary: string;
   highlights: string[];
   tags: string[];
@@ -42,6 +43,8 @@ export const flagshipProjects: FlagshipProject[] = [
     name: "ERP Nexus",
     plainEnglish:
       "A complete business system that connects sales, purchasing, inventory, factory production, quality checks, and HR in one place.",
+    whatIBuilt:
+      "Built and deployed an ERP system with 13 manufacturing and supply-chain modules, a 59-table PostgreSQL schema with triggers and sequences, parameterized queries, JWT httpOnly refresh login, role-based access for 45 actions, INR dashboards, and printable invoices, POs, quotations, and challans.",
     techSummary:
       "13-module Enterprise Resource Planning system for manufacturing and supply chain on a 59-table PostgreSQL database with triggers, sequences, parameterized queries, JWT httpOnly refresh auth, Helmet headers, login rate limiting, and role-based access for 45 actions.",
     highlights: [
@@ -52,6 +55,7 @@ export const flagshipProjects: FlagshipProject[] = [
     tags: ["React 18", "Vite", "Node.js", "Express", "PostgreSQL", "Supabase", "Recharts"],
     demoUrl: "https://erp-system-frontend-black.vercel.app",
     githubUrl: "https://github.com/tejaspatel2255/ERP-System",
+    screenshotUrl: "/projects/erp-nexus.webp",
     worldType: "erp",
   },
   {
@@ -60,6 +64,8 @@ export const flagshipProjects: FlagshipProject[] = [
     name: "ScreenGuard",
     plainEnglish:
       "An AI assistant that watches a shared screen and warns the operator before a skipped step or wrong value causes a mistake.",
+    whatIBuilt:
+      "Built a four-stage supervisor flow (Observe, Verify, Decide, Act) using a vision model, Pydantic output validation, a four-outcome state machine (ADVANCE, WAIT, WARN, STOP), and SHA-256 frame caching for the Meta Global AI Developer Hackathon.",
     techSummary:
       "Real-time AI supervisor built for the Meta Global AI Developer Hackathon (Indie Developer Track). Four-stage flow (Observe, Verify, Decide, Act) using vision checks, Pydantic validation, a 4-outcome state machine (ADVANCE/WAIT/WARN/STOP), and SHA-256 frame caching.",
     highlights: [
@@ -67,7 +73,9 @@ export const flagshipProjects: FlagshipProject[] = [
       "Caught all 8 seeded-error sessions out of 16 tested",
     ],
     tags: ["React 19", "Vite", "FastAPI", "Python", "Groq", "Pydantic", "Playwright"],
+    demoUrl: "https://screenguard-seven.vercel.app",
     githubUrl: "https://github.com/tejaspatel2255/screenguard-meta",
+    screenshotUrl: "/projects/screenguard.webp",
     worldType: "screenguard",
   },
   {
@@ -76,6 +84,8 @@ export const flagshipProjects: FlagshipProject[] = [
     name: "AI-Powered Paper Trading Platform",
     plainEnglish:
       "Practice buying and selling Indian stocks with INR 10,00,000 of virtual money and an AI model that suggests Buy, Hold, or Sell.",
+    whatIBuilt:
+      "Built a virtual NSE/BSE trading app with INR 10,00,000 practice capital, live quotes, interactive Recharts charts, a Random Forest Buy/Hold/Sell signal feature, FastAPI backend, and Supabase PostgreSQL Row-Level Security.",
     techSummary:
       "Virtual NSE/BSE trading app with live quotes, interactive Recharts charts, a Random Forest signal model, FastAPI backend, and Supabase PostgreSQL Row-Level Security.",
     highlights: [
@@ -94,6 +104,8 @@ export const flagshipProjects: FlagshipProject[] = [
     name: "Blazze Overseas LLP",
     plainEnglish:
       "A live company website for an Indian spice, grain, and pulse exporter with an interactive 3D homepage and WhatsApp ordering.",
+    whatIBuilt:
+      "Built and launched the live export company website featuring an animated 3D homepage, a catalogue of 24 products across 4 categories, contact and sample request forms, WhatsApp integration, and automatic email alerts.",
     techSummary:
       "Production client website featuring an animated 3D homepage, 24 products across 4 categories, sample requests, contact form, WhatsApp integration, and automatic email alerts.",
     highlights: ["Client work", "24 products", "4 categories"],

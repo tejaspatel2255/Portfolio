@@ -21,6 +21,13 @@ export const siteConfig = {
   resumePath,
 };
 
+export const proofFacts = [
+  { metric: "13 modules · 59 tables", label: "ERP Nexus production system" },
+  { metric: "Up to 80% fewer API calls", label: "ScreenGuard frame caching" },
+  { metric: "24 products · 4 categories", label: "Live at blazze.world" },
+  { metric: "8.97 CGPA", label: "B.Tech CSE · CHARUSAT" },
+];
+
 export const aboutData = {
   headline: "DEVELOPER",
   plainEnglish:
