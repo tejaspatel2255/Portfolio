@@ -4,6 +4,10 @@ import React, { useSyncExternalStore } from "react";
 import { Heading } from "@/components/ui/Heading";
 import { StaticLayersFallback } from "@/components/canvas/StaticLayersFallback";
 import { architectureLayers } from "@/data/skills";
+import {
+  getActiveLayer,
+  subscribeActiveLayer,
+} from "@/lib/scrollProgress";
 
 function subscribe() {
   return () => {};
@@ -25,6 +29,11 @@ function has3DSupport(): boolean {
 
 export function HowIBuildSection() {
   const can3D = useSyncExternalStore(subscribe, has3DSupport, () => false);
+  const activeLayer = useSyncExternalStore(
+    subscribeActiveLayer,
+    getActiveLayer,
+    () => -1
+  );
 
   return (
     <section
@@ -40,29 +49,50 @@ export function HowIBuildSection() {
             Four solid layers behind every product.
           </Heading>
           <p className="mt-4 text-base sm:text-lg text-ink-muted max-w-xl leading-relaxed">
-            Every system I ship is organized into four clean layers from the
-            user interface down to storage.
+            As you scroll, the layers separate to highlight each part of the
+            stack, then come back together at the end.
           </p>
 
           <div className="mt-12 divide-y divide-border-subtle border-y border-border-subtle">
-            {architectureLayers.map((layer, idx) => (
-              <div key={layer.id} className="py-7">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="font-sans text-xl sm:text-2xl font-semibold text-ink-primary">
-                    {layer.name}
-                  </h3>
-                  <span className="font-mono text-xs text-accent">
-                    0{idx + 1}
-                  </span>
+            {architectureLayers.map((layer, idx) => {
+              const isActive = activeLayer === idx;
+              return (
+                <div
+                  key={layer.id}
+                  data-arch-layer={idx}
+                  className={`py-7 pl-4 border-l-2 transition-colors duration-200 ${
+                    isActive
+                      ? "border-accent bg-surface/50"
+                      : "border-transparent"
+                  }`}
+                >
+                  <div className="flex items-baseline justify-between gap-4 pr-2">
+                    <h3
+                      className={`font-sans text-xl sm:text-2xl font-semibold transition-colors ${
+                        isActive ? "text-accent" : "text-ink-primary"
+                      }`}
+                    >
+                      {layer.name}
+                    </h3>
+                    <span className="font-mono text-xs text-accent">
+                      0{idx + 1}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm sm:text-base text-ink-muted leading-relaxed">
+                    {layer.summary}
+                  </p>
+                  <p
+                    className={`mt-3 font-mono text-xs leading-relaxed transition-colors ${
+                      isActive
+                        ? "text-ink-primary font-medium"
+                        : "text-ink-secondary"
+                    }`}
+                  >
+                    {layer.skills.join(" · ")}
+                  </p>
                 </div>
-                <p className="mt-2 text-sm sm:text-base text-ink-muted leading-relaxed">
-                  {layer.summary}
-                </p>
-                <p className="mt-3 font-mono text-xs text-ink-secondary leading-relaxed">
-                  {layer.skills.join(" · ")}
-                </p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

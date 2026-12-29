@@ -9,7 +9,11 @@ import React, {
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { layersProgressRef, scrollProgressRef } from "@/lib/scrollProgress";
+import {
+  layersProgressRef,
+  scrollProgressRef,
+  setActiveLayer,
+} from "@/lib/scrollProgress";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -60,15 +64,32 @@ export default function AnimationProvider({
       triggers.push(
         ScrollTrigger.create({
           trigger: buildEl,
-          start: "top bottom",
-          end: "bottom top",
+          start: "top 70%",
+          end: "bottom 35%",
           scrub: true,
           onUpdate: (self) => {
             layersProgressRef.current = self.progress;
           },
+          onLeave: () => setActiveLayer(-1),
+          onLeaveBack: () => setActiveLayer(-1),
         })
       );
     }
+
+    const layerRows = document.querySelectorAll<HTMLElement>("[data-arch-layer]");
+    layerRows.forEach((row) => {
+      const idx = Number(row.dataset.archLayer);
+      if (Number.isNaN(idx)) return;
+      triggers.push(
+        ScrollTrigger.create({
+          trigger: row,
+          start: "top 58%",
+          end: "bottom 42%",
+          onEnter: () => setActiveLayer(idx),
+          onEnterBack: () => setActiveLayer(idx),
+        })
+      );
+    });
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"

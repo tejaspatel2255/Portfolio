@@ -3,67 +3,117 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { layersProgressRef, scrollProgressRef } from "@/lib/scrollProgress";
+import {
+  getActiveLayer,
+  layersProgressRef,
+  pointerRef,
+  scrollProgressRef,
+} from "@/lib/scrollProgress";
 
-const LAYER_CONFIGS = [
-  { id: "interface", color: "#FFFFFF", edge: "#111113" },
-  { id: "api", color: "#2743E3", edge: "#1E36C7" },
-  { id: "ai", color: "#EFECE4", edge: "#111113" },
-  { id: "database", color: "#111113", edge: "#111113" },
+const BASE_LAYERS = [
+  { id: "interface", baseColor: new THREE.Color("#EFECE4"), edge: "#111113" },
+  { id: "api", baseColor: new THREE.Color("#E2DFD6"), edge: "#111113" },
+  { id: "ai", baseColor: new THREE.Color("#D6D3C9"), edge: "#111113" },
+  { id: "database", baseColor: new THREE.Color("#1E1F24"), edge: "#111113" },
 ];
+
+const ACCENT_COLOR = new THREE.Color("#2743E3");
 
 export function ProductLayers3D() {
   const groupRef = useRef<THREE.Group>(null);
   const slabsRef = useRef<(THREE.Mesh | null)[]>([]);
-  const smoothGap = useRef(0.36);
+  const matsRef = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
+  const smoothGap = useRef(0.32);
 
   const edgeGeo = useMemo(
-    () => new THREE.EdgesGeometry(new THREE.BoxGeometry(2.8, 0.28, 1.9)),
+    () => new THREE.EdgesGeometry(new THREE.BoxGeometry(2.7, 0.28, 1.85)),
     []
   );
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     const lp = THREE.MathUtils.clamp(layersProgressRef.current, 0, 1);
     const sp = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
+    const activeIdx = getActiveLayer();
 
-    // Separate cleanly across #how-i-build, then come back together at the end (#contact)
-    const archSpread = Math.sin(lp * Math.PI);
-    const rejoin = sp > 0.85 ? 1 - THREE.MathUtils.smoothstep(sp, 0.85, 0.96) : 1;
-    const targetGap = THREE.MathUtils.lerp(0.34, 0.92, archSpread * rejoin);
+    // Stacked in Hero -> Separated in How I build -> Reassembled at Contact
+    const inBuild = lp > 0.02 && lp < 0.98 && sp < 0.86;
+    const rejoin = sp >= 0.86 ? 1 - THREE.MathUtils.smoothstep(sp, 0.86, 0.95) : 1;
+    const spreadFactor = inBuild ? Math.sin(lp * Math.PI) : 0;
+    const targetGap = THREE.MathUtils.lerp(0.31, 0.92, spreadFactor * rejoin);
 
-    const damp = 1 - Math.exp(-7 * Math.min(delta, 0.05));
+    const damp = 1 - Math.exp(-8 * Math.min(delta, 0.05));
     smoothGap.current = THREE.MathUtils.lerp(smoothGap.current, targetGap, damp);
 
     slabsRef.current.forEach((mesh, idx) => {
       if (!mesh) return;
       const offset = 1.5 - idx;
-      mesh.position.y = offset * smoothGap.current;
+      const isHighlighted = activeIdx === idx && inBuild;
+
+      mesh.position.y = THREE.MathUtils.lerp(
+        mesh.position.y,
+        offset * smoothGap.current,
+        damp
+      );
+      mesh.position.z = THREE.MathUtils.lerp(
+        mesh.position.z,
+        isHighlighted ? 0.28 : 0,
+        damp
+      );
+      const targetScale = isHighlighted ? 1.04 : 1.0;
+      mesh.scale.setScalar(
+        THREE.MathUtils.lerp(mesh.scale.x, targetScale, damp)
+      );
+
+      const mat = matsRef.current[idx];
+      if (mat) {
+        const targetColor = isHighlighted
+          ? ACCENT_COLOR
+          : BASE_LAYERS[idx].baseColor;
+        mat.color.lerp(targetColor, damp);
+      }
     });
 
     if (groupRef.current) {
-      groupRef.current.rotation.y =
-        -0.52 + Math.sin(state.clock.elapsedTime * 0.35) * 0.08;
-      groupRef.current.rotation.x = 0.28;
+      // Subtle pointer tilt while stacked in Hero
+      const isHero = sp < 0.12 && !inBuild;
+      const tiltY = isHero ? pointerRef.current.x * 0.16 : 0;
+      const tiltX = isHero ? pointerRef.current.y * 0.09 : 0;
+
+      groupRef.current.rotation.y = THREE.MathUtils.lerp(
+        groupRef.current.rotation.y,
+        -0.5 + tiltY,
+        damp
+      );
+      groupRef.current.rotation.x = THREE.MathUtils.lerp(
+        groupRef.current.rotation.x,
+        0.28 + tiltX,
+        damp
+      );
     }
   });
 
   return (
-    <group ref={groupRef} position={[0, 0, 0]}>
-      {LAYER_CONFIGS.map((layer, idx) => (
+    <group ref={groupRef} position={[-0.05, 0.1, 0]}>
+      {BASE_LAYERS.map((layer, idx) => (
         <mesh
           key={layer.id}
+          castShadow
+          receiveShadow
           ref={(el) => {
             slabsRef.current[idx] = el;
           }}
         >
-          <boxGeometry args={[2.8, 0.28, 1.9]} />
+          <boxGeometry args={[2.7, 0.28, 1.85]} />
           <meshStandardMaterial
-            color={layer.color}
-            roughness={0.45}
-            metalness={0.08}
+            ref={(el) => {
+              matsRef.current[idx] = el;
+            }}
+            color={layer.baseColor}
+            roughness={0.88}
+            metalness={0.02}
           />
           <lineSegments geometry={edgeGeo}>
-            <lineBasicMaterial color={layer.edge} transparent opacity={0.45} />
+            <lineBasicMaterial color={layer.edge} transparent opacity={0.35} />
           </lineSegments>
         </mesh>
       ))}
