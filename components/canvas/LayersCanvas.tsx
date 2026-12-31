@@ -74,6 +74,7 @@ export default function LayersCanvas() {
     if (!canRender3D || !isDesktop) return;
 
     let rafId = 0;
+    const mountTime = performance.now();
     const syncOverlay = () => {
       const el = wrapperRef.current;
       if (el) {
@@ -94,11 +95,15 @@ export default function LayersCanvas() {
         el.style.opacity = visible ? "1" : "0";
       }
 
+      const introT = Math.min(1, (performance.now() - mountTime) / 1600);
+      const introSpread = Math.pow(1 - introT, 3);
       const lp = Math.max(0, Math.min(1, layersProgressRef.current));
       const sp = Math.max(0, Math.min(1, scrollProgressRef.current));
       const inBuild = lp > 0.02 && lp < 0.98 && sp < 0.86;
       const activeIdx = getActiveLayer();
-      const gapPx = inBuild ? 28 + Math.sin(lp * Math.PI) * 52 : 26;
+      const gapPx = inBuild
+        ? 28 + Math.sin(lp * Math.PI) * 52
+        : 26 + introSpread * 52;
 
       labelRefs.current.forEach((lbl, idx) => {
         if (!lbl) return;

@@ -23,7 +23,8 @@ export function ProductLayers3D() {
   const groupRef = useRef<THREE.Group>(null);
   const slabsRef = useRef<(THREE.Mesh | null)[]>([]);
   const matsRef = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
-  const smoothGap = useRef(0.32);
+  const smoothGap = useRef(0.96);
+  const introElapsed = useRef(0);
 
   const edgeGeo = useMemo(
     () => new THREE.EdgesGeometry(new THREE.BoxGeometry(2.7, 0.28, 1.85)),
@@ -31,17 +32,22 @@ export function ProductLayers3D() {
   );
 
   useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    introElapsed.current = Math.min(1.6, introElapsed.current + dt);
+    const introT = introElapsed.current / 1.6;
+    const introSpread = Math.pow(1 - introT, 3); // 1 -> 0 within 1.6s
+
     const lp = THREE.MathUtils.clamp(layersProgressRef.current, 0, 1);
     const sp = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
     const activeIdx = getActiveLayer();
 
-    // Stacked in Hero -> Separated in How I build -> Reassembled at Contact
+    // Start spread apart & assemble within 2s -> Separate in How I build -> Reassemble at Contact
     const inBuild = lp > 0.02 && lp < 0.98 && sp < 0.86;
     const rejoin = sp >= 0.86 ? 1 - THREE.MathUtils.smoothstep(sp, 0.86, 0.95) : 1;
-    const spreadFactor = inBuild ? Math.sin(lp * Math.PI) : 0;
-    const targetGap = THREE.MathUtils.lerp(0.31, 0.92, spreadFactor * rejoin);
+    const spreadFactor = inBuild ? Math.sin(lp * Math.PI) * rejoin : introSpread;
+    const targetGap = THREE.MathUtils.lerp(0.31, 0.94, spreadFactor);
 
-    const damp = 1 - Math.exp(-8 * Math.min(delta, 0.05));
+    const damp = 1 - Math.exp(-8 * dt);
     smoothGap.current = THREE.MathUtils.lerp(smoothGap.current, targetGap, damp);
 
     slabsRef.current.forEach((mesh, idx) => {

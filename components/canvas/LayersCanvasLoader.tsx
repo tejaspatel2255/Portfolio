@@ -16,8 +16,8 @@ export function LayersCanvasLoader() {
       "(prefers-reduced-motion: reduce)"
     ).matches;
     if (isDesktop && !reducedMotion) {
-      const timer = setTimeout(() => setShouldLoadDesktop3D(true), 80);
-      return () => clearTimeout(timer);
+      const rafId = requestAnimationFrame(() => setShouldLoadDesktop3D(true));
+      return () => cancelAnimationFrame(rafId);
     }
   }, []);
 
