@@ -42,26 +42,32 @@ export function HowIBuildSection() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         <div className="lg:col-span-7">
-          <div data-reveal>
+          <div>
             <p className="font-mono text-xs tracking-wide text-accent mb-3">
               02 · How I build
             </p>
-            <Heading tag="h2" size="h1" className="text-ink-primary">
-              Four solid layers behind every product.
-            </Heading>
+            <div data-heading-wipe>
+              <Heading tag="h2" size="h1" className="text-ink-primary">
+                Four solid layers behind every product.
+              </Heading>
+            </div>
             <p className="mt-4 text-base sm:text-lg text-ink-muted max-w-xl leading-relaxed">
               As you scroll, the layers separate to highlight each part of the
               stack, then come back together at the end.
             </p>
           </div>
 
-          <div className="mt-12 divide-y divide-border-subtle border-y border-border-subtle">
+          <div
+            data-stagger-group
+            className="mt-12 divide-y divide-border-subtle border-y border-border-subtle"
+          >
             {architectureLayers.map((layer, idx) => {
               const isActive = activeLayer === idx;
               return (
                 <div
                   key={layer.id}
                   data-arch-layer={idx}
+                  data-stagger-item
                   className={`py-7 pl-4 border-l-2 transition-colors duration-200 ${
                     isActive
                       ? "border-accent bg-surface/50"

@@ -94,62 +94,9 @@ export default function AnimationProvider({
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-
-    if (prefersReducedMotion) {
-      return () => {
-        triggers.forEach((t) => t.kill());
-      };
-    }
-
-    // Restrained one-time reveals (< 0.6s) for headings & facts (full opacity preserves WCAG contrast)
-    const revealEls = document.querySelectorAll<HTMLElement>("[data-reveal]");
-    revealEls.forEach((el) => {
-      const tween = gsap.fromTo(
-        el,
-        { y: 16 },
-        {
-          y: 0,
-          duration: 0.45,
-          ease: "power2.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 90%",
-            once: true,
-          },
-        }
-      );
-      if (tween.scrollTrigger) triggers.push(tween.scrollTrigger);
-    });
-
-    // Featured project screenshots: subtle 3D tilt on desktop, flat Y-reveal on phones
     const isPhone = window.matchMedia("(max-width: 767px)").matches;
-    const frameEls = document.querySelectorAll<HTMLElement>("[data-project-frame]");
-    frameEls.forEach((el) => {
-      const dir = el.dataset.tiltDir === "right" ? 6 : -6;
-      const fromVars = isPhone ? { y: 14 } : { rotateX: 8, rotateY: dir, y: 20 };
-      const tween = gsap.fromTo(
-        el,
-        fromVars,
-        {
-          rotateX: 0,
-          rotateY: 0,
-          y: 0,
-          duration: isPhone ? 0.35 : 0.55,
-          ease: "power2.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 86%",
-            once: true,
-          },
-        }
-      );
-      if (tween.scrollTrigger) triggers.push(tween.scrollTrigger);
-    });
 
-    // Use native touch scrolling on phones (< 768px) to reduce mobile TBT
-    if (isPhone) {
+    if (prefersReducedMotion || isPhone) {
       return () => {
         triggers.forEach((t) => t.kill());
       };

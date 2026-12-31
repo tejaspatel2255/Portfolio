@@ -1,4 +1,5 @@
 import { Header } from "@/components/ui/Header";
+import { MotionEffects } from "@/components/ui/MotionEffects";
 import { LayersCanvasLoader } from "@/components/canvas/LayersCanvasLoader";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { ProofStripSection } from "@/components/sections/ProofStripSection";
@@ -19,6 +20,7 @@ export default function Home() {
         Skip to content
       </a>
       <Header />
+      <MotionEffects />
       <LayersCanvasLoader />
       <main id="main-content">
         <HeroSection />

@@ -9,13 +9,15 @@ export function FeaturedWorkSection() {
   return (
     <section id="work" className="py-24 sm:py-36">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        <div data-reveal className="max-w-2xl mb-16 sm:mb-24">
+        <div className="max-w-2xl mb-16 sm:mb-24">
           <p className="font-mono text-xs tracking-wide text-accent mb-3">
             01 · Featured work
           </p>
-          <Heading tag="h2" size="h1" className="text-ink-primary">
-            Four shipped systems, verified in production and code.
-          </Heading>
+          <div data-heading-wipe>
+            <Heading tag="h2" size="h1" className="text-ink-primary">
+              Four shipped systems, verified in production and code.
+            </Heading>
+          </div>
         </div>
 
         <div className="space-y-24 sm:space-y-36">
@@ -69,29 +71,31 @@ export function FeaturedWorkSection() {
 
                 {/* Project summary & verified facts */}
                 <div
-                  data-reveal
+                  data-stagger-group
                   className={`lg:col-span-5 ${
                     flip ? "lg:order-1" : "lg:order-2"
                   }`}
                 >
-                  <div className="font-mono text-xs text-ink-muted mb-3">
+                  <div data-stagger-item className="font-mono text-xs text-ink-muted mb-3">
                     0{idx + 1}{" "}
                     {project.clientLabel ? `· ${project.clientLabel}` : ""}
                   </div>
 
-                  <Heading tag="h3" size="h2" className="text-ink-primary">
-                    {project.name}
-                  </Heading>
+                  <div data-stagger-item>
+                    <Heading tag="h3" size="h2" className="text-ink-primary">
+                      {project.name}
+                    </Heading>
+                  </div>
 
-                  <p className="mt-4 text-base sm:text-lg text-ink-secondary leading-relaxed">
+                  <p data-stagger-item className="mt-4 text-base sm:text-lg text-ink-secondary leading-relaxed">
                     {project.plainEnglish}
                   </p>
 
-                  <p className="mt-3 text-sm sm:text-base text-ink-muted leading-relaxed">
+                  <p data-stagger-item className="mt-3 text-sm sm:text-base text-ink-muted leading-relaxed">
                     {project.whatIBuilt}
                   </p>
 
-                  <ul className="mt-5 space-y-2 text-sm font-medium text-ink-primary">
+                  <ul data-stagger-item className="mt-5 space-y-2 text-sm font-medium text-ink-primary">
                     {project.highlights.map((fact) => (
                       <li key={fact} className="flex items-start gap-2.5">
                         <span className="text-accent font-mono">·</span>
@@ -100,11 +104,11 @@ export function FeaturedWorkSection() {
                     ))}
                   </ul>
 
-                  <p className="mt-6 font-mono text-xs text-ink-muted leading-relaxed">
+                  <p data-stagger-item className="mt-6 font-mono text-xs text-ink-muted leading-relaxed">
                     {project.tags.join(" · ")}
                   </p>
 
-                  <div className="mt-7 flex flex-wrap gap-3">
+                  <div data-stagger-item className="mt-7 flex flex-wrap gap-3">
                     {project.demoUrl && (
                       <Button
                         href={project.demoUrl}

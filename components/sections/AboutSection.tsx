@@ -23,26 +23,28 @@ export function AboutSection() {
           </div>
         </div>
 
-        <div data-reveal className="lg:col-span-7">
-          <p className="font-mono text-xs tracking-wide text-accent mb-3">
+        <div data-stagger-group className="lg:col-span-7">
+          <p data-stagger-item className="font-mono text-xs tracking-wide text-accent mb-3">
             05 · About
           </p>
-          <Heading tag="h2" size="h1" className="text-ink-primary">
-            Engineer in training, shipping practical software.
-          </Heading>
+          <div data-heading-wipe>
+            <Heading tag="h2" size="h1" className="text-ink-primary">
+              Engineer in training, shipping practical software.
+            </Heading>
+          </div>
 
-          <p className="mt-6 text-base sm:text-lg text-ink-secondary leading-relaxed">
+          <p data-stagger-item className="mt-6 text-base sm:text-lg text-ink-secondary leading-relaxed">
             {aboutData.bio}
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-6 font-mono text-xs text-ink-muted">
+          <div data-stagger-item className="mt-6 flex flex-wrap gap-6 font-mono text-xs text-ink-muted">
             <span>
               CGPA: <strong className="text-ink-primary">8.97</strong>
             </span>
             <span>Location: {siteConfig.location}</span>
           </div>
 
-          <div className="mt-12">
+          <div data-stagger-item className="mt-12">
             <h3 className="font-mono text-xs tracking-wide text-accent mb-4">
               Certifications
             </h3>

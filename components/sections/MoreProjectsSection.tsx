@@ -54,9 +54,11 @@ export function MoreProjectsSection() {
             <p className="font-mono text-xs tracking-wide text-accent mb-3">
               04 · More projects
             </p>
-            <Heading tag="h2" size="h1" className="text-ink-primary">
-              Additional builds and experiments.
-            </Heading>
+            <div data-heading-wipe>
+              <Heading tag="h2" size="h1" className="text-ink-primary">
+                Additional builds and experiments.
+              </Heading>
+            </div>
           </div>
 
           <div
