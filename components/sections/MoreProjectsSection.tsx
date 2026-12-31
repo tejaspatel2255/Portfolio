@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import { ArrowUpRight } from "lucide-react";
 import { Heading } from "@/components/ui/Heading";
 import { otherProjects, type NetworkProject } from "@/data/projects";
@@ -40,8 +41,74 @@ function matchesFilter(proj: NetworkProject, filter: FilterKey): boolean {
 
 export function MoreProjectsSection() {
   const [filter, setFilter] = useState<FilterKey>("all");
+  const listRef = useRef<HTMLDivElement>(null);
+  const hasInteractedRef = useRef(false);
+  const transitionIdRef = useRef(0);
+
   const resumeProjects = otherProjects.filter((p) => p.inResume);
   const filtered = resumeProjects.filter((p) => matchesFilter(p, filter));
+
+  const handleFilterChange = (nextFilter: FilterKey) => {
+    if (nextFilter === filter) return;
+    hasInteractedRef.current = true;
+    transitionIdRef.current += 1;
+    const myId = transitionIdRef.current;
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReducedMotion || !listRef.current) {
+      setFilter(nextFilter);
+      return;
+    }
+
+    const rows = listRef.current.querySelectorAll<HTMLElement>("[data-filter-row]");
+    gsap.killTweensOf(rows);
+
+    if (rows.length === 0) {
+      setFilter(nextFilter);
+      return;
+    }
+
+    gsap.to(rows, {
+      opacity: 0,
+      y: -6,
+      duration: 0.14,
+      ease: "power2.in",
+      overwrite: true,
+      onComplete: () => {
+        if (transitionIdRef.current !== myId) return;
+        setFilter(nextFilter);
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (!hasInteractedRef.current || !listRef.current) return;
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReducedMotion) return;
+
+    const rows = listRef.current.querySelectorAll<HTMLElement>("[data-filter-row]");
+    if (rows.length === 0) return;
+
+    gsap.killTweensOf(rows);
+    gsap.fromTo(
+      rows,
+      { opacity: 0, y: 12 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.28,
+        stagger: 0.04,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+        overwrite: true,
+      }
+    );
+  }, [filter]);
 
   return (
     <section
@@ -72,11 +139,12 @@ export function MoreProjectsSection() {
                 <button
                   key={f.id}
                   type="button"
-                  onClick={() => setFilter(f.id)}
-                  className={`min-h-[44px] px-4 py-2 rounded-sm border text-xs font-medium transition-colors cursor-pointer ${
+                  aria-pressed={active}
+                  onClick={() => handleFilterChange(f.id)}
+                  className={`min-h-[44px] px-4 py-2 rounded-sm border text-xs font-medium transition-[transform,background-color,border-color,color] duration-150 ease-out hover:-translate-y-px focus-visible:-translate-y-px active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none cursor-pointer ${
                     active
-                      ? "bg-accent text-accent-foreground border-accent"
-                      : "bg-transparent text-ink-muted border-border-subtle hover:border-border-strong hover:text-ink-primary"
+                      ? "bg-accent text-accent-foreground border-accent hover:bg-[#1E36C7] focus-visible:bg-[#1E36C7]"
+                      : "bg-transparent text-ink-muted border-border-subtle hover:border-border-strong hover:text-ink-primary hover:bg-surface/40 focus-visible:border-border-strong focus-visible:text-ink-primary focus-visible:bg-surface/40"
                   }`}
                 >
                   {f.label}
@@ -86,10 +154,15 @@ export function MoreProjectsSection() {
           </div>
         </div>
 
-        <div className="divide-y divide-border-subtle border-y border-border-subtle">
+        <div
+          ref={listRef}
+          aria-live="polite"
+          className="divide-y divide-border-subtle border-y border-border-subtle"
+        >
           {filtered.map((proj) => (
             <div
               key={proj.id}
+              data-filter-row
               className="py-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center"
             >
               <div className="md:col-span-4">
@@ -128,10 +201,10 @@ export function MoreProjectsSection() {
                     href={proj.demoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 min-h-[44px] text-sm font-medium text-accent hover:underline"
+                    className="group/link inline-flex items-center gap-1 min-h-[44px] px-1 text-sm font-medium text-accent transition-[transform,color] duration-150 hover:underline focus-visible:underline hover:-translate-y-px focus-visible:-translate-y-px active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none"
                   >
                     <span>Live</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
+                    <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 group-focus-visible/link:translate-x-0.5 group-focus-visible/link:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none" />
                   </a>
                 )}
                 {proj.githubUrl && (
@@ -139,10 +212,10 @@ export function MoreProjectsSection() {
                     href={proj.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 min-h-[44px] text-sm text-ink-muted hover:text-ink-primary"
+                    className="group/link inline-flex items-center gap-1 min-h-[44px] px-1 text-sm text-ink-muted transition-[transform,color] duration-150 hover:text-ink-primary focus-visible:text-ink-primary hover:-translate-y-px focus-visible:-translate-y-px active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none"
                   >
                     <span>Code</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
+                    <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 group-focus-visible/link:translate-x-0.5 group-focus-visible/link:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none" />
                   </a>
                 )}
                 {!proj.demoUrl && !proj.githubUrl && (

@@ -22,15 +22,15 @@ export function Button({
   ...props
 }: ButtonProps) {
   const baseStyles =
-    "inline-flex items-center justify-center gap-2 font-sans font-medium transition-colors duration-200 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none cursor-pointer rounded-sm";
+    "inline-flex items-center justify-center gap-2 font-sans font-medium transition-[transform,background-color,border-color,color] duration-150 ease-out hover:-translate-y-px focus-visible:-translate-y-px active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0 motion-reduce:active:scale-100 disabled:opacity-50 disabled:pointer-events-none cursor-pointer rounded-sm";
 
   const variants = {
     primary:
-      "bg-accent text-accent-foreground hover:bg-[#1E36C7]",
+      "bg-accent text-accent-foreground hover:bg-[#1E36C7] focus-visible:bg-[#1E36C7]",
     outline:
-      "border border-border-strong text-ink-primary hover:border-accent hover:text-accent bg-transparent",
+      "border border-border-strong text-ink-primary hover:border-accent hover:text-accent hover:bg-surface/40 focus-visible:border-accent focus-visible:text-accent focus-visible:bg-surface/40 bg-transparent",
     ghost:
-      "text-ink-muted hover:text-ink-primary bg-transparent",
+      "text-ink-muted hover:text-ink-primary hover:bg-surface/60 focus-visible:text-ink-primary focus-visible:bg-surface/60 bg-transparent",
   };
 
   const sizes = {
