@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { siteConfig } from "@/data/site";
-import { scrollProgressRef } from "@/lib/scrollProgress";
 
 const NAV_LINKS = [
   { id: "work", href: "#work", label: "Work" },
@@ -23,37 +22,36 @@ export function Header() {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReducedMotion) return;
 
-    let rafId = 0;
-    const updateLine = () => {
-      if (progressBarRef.current) {
-        progressBarRef.current.style.transform = `scaleX(${scrollProgressRef.current})`;
-      }
-      rafId = requestAnimationFrame(updateLine);
-    };
+    let scheduled = false;
 
-    rafId = requestAnimationFrame(updateLine);
-    return () => cancelAnimationFrame(rafId);
-  }, []);
-
-  useEffect(() => {
-    const detectSection = () => {
-      const scrollBottom = window.scrollY + window.innerHeight;
+    const syncHeader = () => {
+      scheduled = false;
+      const scrollY = window.scrollY;
       const docHeight = document.documentElement.scrollHeight;
+      const maxScroll = Math.max(1, docHeight - window.innerHeight);
+
+      if (!prefersReducedMotion && progressBarRef.current) {
+        const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
+        progressBarRef.current.style.transform = `scaleX(${progress})`;
+      }
+
+      const scrollBottom = scrollY + window.innerHeight;
       let next = "";
 
-      if (docHeight > window.innerHeight && scrollBottom >= docHeight - 40) {
-        next = "contact";
-      } else {
-        const triggerY = window.innerHeight * 0.4;
-        for (let i = NAV_LINKS.length - 1; i >= 0; i--) {
-          const el = document.getElementById(NAV_LINKS[i].id);
-          if (!el) continue;
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= triggerY) {
-            next = NAV_LINKS[i].id;
-            break;
+      if (scrollY >= 80) {
+        if (docHeight > window.innerHeight && scrollBottom >= docHeight - 40) {
+          next = "contact";
+        } else {
+          const triggerY = window.innerHeight * 0.4;
+          for (let i = NAV_LINKS.length - 1; i >= 0; i--) {
+            const el = document.getElementById(NAV_LINKS[i].id);
+            if (!el) continue;
+            const rect = el.getBoundingClientRect();
+            if (rect.top <= triggerY) {
+              next = NAV_LINKS[i].id;
+              break;
+            }
           }
         }
       }
@@ -64,12 +62,18 @@ export function Header() {
       }
     };
 
-    detectSection();
-    window.addEventListener("scroll", detectSection, { passive: true });
-    window.addEventListener("resize", detectSection, { passive: true });
+    const onScrollOrResize = () => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(syncHeader);
+    };
+
+    syncHeader();
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize, { passive: true });
     return () => {
-      window.removeEventListener("scroll", detectSection);
-      window.removeEventListener("resize", detectSection);
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
     };
   }, []);
 

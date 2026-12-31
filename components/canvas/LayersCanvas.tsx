@@ -47,6 +47,8 @@ export default function LayersCanvas() {
   );
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const [isHidden, setIsHidden] = useState(false);
+  const [isCanvasInView, setIsCanvasInView] = useState(true);
+  const lastInViewRef = useRef(true);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
   const overlayGridRef = useRef<HTMLDivElement>(null);
@@ -74,17 +76,11 @@ export default function LayersCanvas() {
     return () => window.removeEventListener("pointermove", onPointerMove);
   }, [canRender3D, isDesktop]);
 
-  // Sync container visibility, non-overlapping label positions, and active-layer connector line via DOM refs
+  // Track whether any 3D-relevant section is in view so we can pause WebGL off-section
   useEffect(() => {
     if (!canRender3D || !isDesktop) return;
 
-    const archRows = Array.from(
-      document.querySelectorAll<HTMLElement>("[data-arch-layer]")
-    ).sort((a, b) => Number(a.dataset.archLayer) - Number(b.dataset.archLayer));
-
-    let rafId = 0;
-
-    const syncOverlay = () => {
+    const checkVisible = () => {
       const hero = document.getElementById("hero");
       const build = document.getElementById("how-i-build");
       const contact = document.getElementById("contact");
@@ -93,16 +89,48 @@ export default function LayersCanvas() {
         if (!target) return false;
         const r = target.getBoundingClientRect();
         return (
-          r.top < window.innerHeight * 0.72 &&
-          r.bottom > window.innerHeight * 0.25
+          r.top < window.innerHeight * 0.78 &&
+          r.bottom > window.innerHeight * 0.2
         );
       };
 
-      const buildVisible = inView(build);
-      const visible = inView(hero) || buildVisible || inView(contact);
-
+      const visible = inView(hero) || inView(build) || inView(contact);
       if (wrapperRef.current) {
         wrapperRef.current.style.opacity = visible ? "1" : "0";
+      }
+      if (visible !== lastInViewRef.current) {
+        lastInViewRef.current = visible;
+        setIsCanvasInView(visible);
+      }
+    };
+
+    checkVisible();
+    window.addEventListener("scroll", checkVisible, { passive: true });
+    window.addEventListener("resize", checkVisible, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", checkVisible);
+      window.removeEventListener("resize", checkVisible);
+    };
+  }, [canRender3D, isDesktop]);
+
+  // Sync non-overlapping label positions and active-layer connector line ONLY while 3D canvas is visible
+  useEffect(() => {
+    if (!canRender3D || !isDesktop || !isCanvasInView || isHidden) return;
+
+    const archRows = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-arch-layer]")
+    ).sort((a, b) => Number(a.dataset.archLayer) - Number(b.dataset.archLayer));
+
+    let rafId = 0;
+
+    const syncOverlay = () => {
+      const build = document.getElementById("how-i-build");
+      let buildVisible = false;
+      if (build) {
+        const r = build.getBoundingClientRect();
+        buildVisible =
+          r.top < window.innerHeight * 0.78 &&
+          r.bottom > window.innerHeight * 0.2;
       }
 
       const activeIdx = getActiveLayer();
@@ -116,7 +144,6 @@ export default function LayersCanvas() {
           }
         }
 
-        // Guarantee clear gap between slab rightmost corner and labels, within canvas right edge
         const labelMaxW = 104;
         const labelX = Math.max(
           maxRightX + 24,
@@ -124,7 +151,6 @@ export default function LayersCanvas() {
         );
         const clampedLabelX = Math.min(labelX, proj.width - labelMaxW - 4);
 
-        // Position labels at each slab's projected height with guaranteed min vertical pitch
         const ys = proj.slabs.map((s) => s.rightY - 8);
         const minPitch = 24;
         for (let i = 1; i < ys.length; i++) {
@@ -152,7 +178,6 @@ export default function LayersCanvas() {
         });
       }
 
-      // Draw thin line linking the active layer to its corresponding text row in How I build
       const pathEl = connectorPathRef.current;
       const startDotEl = connectorStartDotRef.current;
       const endDotEl = connectorEndDotRef.current;
@@ -214,7 +239,7 @@ export default function LayersCanvas() {
 
     rafId = requestAnimationFrame(syncOverlay);
     return () => cancelAnimationFrame(rafId);
-  }, [canRender3D, isDesktop]);
+  }, [canRender3D, isDesktop, isCanvasInView, isHidden]);
 
   if (!canRender3D || !isDesktop) {
     return null;
@@ -224,7 +249,7 @@ export default function LayersCanvas() {
     <div
       ref={wrapperRef}
       aria-hidden="true"
-      className="fixed inset-x-0 top-16 h-[calc(100vh-4rem)] z-10 pointer-events-none transition-opacity duration-300"
+      className="fixed inset-x-0 top-16 h-[calc(100vh-4rem)] z-10 pointer-events-none transition-opacity duration-200"
       style={{ opacity: 1 }}
     >
       <div
@@ -262,7 +287,7 @@ export default function LayersCanvas() {
             shadows
             camera={{ position: [0, 0.26, 11.2], fov: 40, near: 0.1, far: 50 }}
             dpr={[1, 1.5]}
-            frameloop={isHidden ? "never" : "always"}
+            frameloop={isHidden || !isCanvasInView ? "never" : "always"}
             gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
           >
             <ambientLight intensity={1.05} />
@@ -279,6 +304,8 @@ export default function LayersCanvas() {
               position={[0, -2.05, 0]}
               opacity={0.22}
               scale={10}
+              resolution={256}
+              smooth={false}
               blur={2.4}
               far={5}
             />

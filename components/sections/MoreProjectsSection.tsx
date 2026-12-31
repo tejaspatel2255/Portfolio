@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
 import { ArrowUpRight } from "lucide-react";
 import { Heading } from "@/components/ui/Heading";
 import { otherProjects, type NetworkProject } from "@/data/projects";
@@ -48,7 +47,7 @@ export function MoreProjectsSection() {
   const resumeProjects = otherProjects.filter((p) => p.inResume);
   const filtered = resumeProjects.filter((p) => matchesFilter(p, filter));
 
-  const handleFilterChange = (nextFilter: FilterKey) => {
+  const handleFilterChange = async (nextFilter: FilterKey) => {
     if (nextFilter === filter) return;
     hasInteractedRef.current = true;
     transitionIdRef.current += 1;
@@ -62,6 +61,9 @@ export function MoreProjectsSection() {
       setFilter(nextFilter);
       return;
     }
+
+    const { default: gsap } = await import("gsap");
+    if (transitionIdRef.current !== myId || !listRef.current) return;
 
     const rows = listRef.current.querySelectorAll<HTMLElement>("[data-filter-row]");
     gsap.killTweensOf(rows);
@@ -91,23 +93,31 @@ export function MoreProjectsSection() {
     ).matches;
     if (prefersReducedMotion) return;
 
-    const rows = listRef.current.querySelectorAll<HTMLElement>("[data-filter-row]");
-    if (rows.length === 0) return;
+    let cancelled = false;
+    import("gsap").then(({ default: gsap }) => {
+      if (cancelled || !listRef.current) return;
+      const rows = listRef.current.querySelectorAll<HTMLElement>("[data-filter-row]");
+      if (rows.length === 0) return;
 
-    gsap.killTweensOf(rows);
-    gsap.fromTo(
-      rows,
-      { opacity: 0, y: 12 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.28,
-        stagger: 0.04,
-        ease: "power2.out",
-        clearProps: "transform,opacity",
-        overwrite: true,
-      }
-    );
+      gsap.killTweensOf(rows);
+      gsap.fromTo(
+        rows,
+        { opacity: 0, y: 12 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.28,
+          stagger: 0.04,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+          overwrite: true,
+        }
+      );
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [filter]);
 
   return (

@@ -34,6 +34,7 @@
 html {
   background-color: #F7F6F2;
   color: #111113;
+  scroll-padding-top: 4rem;
 }
 
 body {
