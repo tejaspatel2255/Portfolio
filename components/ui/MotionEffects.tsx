@@ -21,26 +21,29 @@ export function MotionEffects() {
       return;
     }
 
+    const isPhone = window.matchMedia("(max-width: 767px)").matches;
+
     const ctx = gsap.context(() => {
-      // 1. Headings wipe into view (clip-path, once)
+      // 1. Headings wipe into view (clip-path on desktop, fade/rise on phones)
       const headings = gsap.utils.toArray<HTMLElement>("[data-heading-wipe]");
       headings.forEach((el) => {
-        gsap.fromTo(
-          el,
-          { clipPath: "inset(0 100% 0 0)" },
-          {
-            clipPath: "inset(0 0% 0 0)",
-            duration: 0.55,
-            ease: "power2.out",
-            immediateRender: false,
-            clearProps: "clipPath",
-            scrollTrigger: {
-              trigger: el,
-              start: "top 88%",
-              once: true,
-            },
-          }
-        );
+        const fromVars = isPhone
+          ? { y: 14, opacity: 0 }
+          : { clipPath: "inset(0 100% 0 0)" };
+        const toVars = isPhone
+          ? { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }
+          : { clipPath: "inset(0 0% 0 0)", duration: 0.55, ease: "power2.out" };
+
+        gsap.fromTo(el, fromVars, {
+          ...toVars,
+          immediateRender: false,
+          clearProps: "clipPath,transform,opacity",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 88%",
+            once: true,
+          },
+        });
       });
 
       // 2. Blocks fade up in a short stagger (once)
@@ -51,12 +54,12 @@ export function MotionEffects() {
 
         gsap.fromTo(
           items,
-          { y: 18, opacity: 0 },
+          { y: 16, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.45,
-            stagger: 0.07,
+            duration: 0.42,
+            stagger: isPhone ? 0.05 : 0.07,
             ease: "power2.out",
             immediateRender: false,
             clearProps: "transform,opacity",
@@ -69,12 +72,14 @@ export function MotionEffects() {
         );
       });
 
-      // 3. Featured project screenshots: tilted in 3D on desktop, flat Y-reveal on phones
-      const isPhone = window.matchMedia("(max-width: 767px)").matches;
+      // 3. Featured project screenshots: desktop 3D swing-to-flat + counter-drift; phone simple fade & rise
       const frames = gsap.utils.toArray<HTMLElement>("[data-project-frame]");
       frames.forEach((el) => {
-        const dir = el.dataset.tiltDir === "right" ? 6 : -6;
-        const fromVars = isPhone ? { y: 14 } : { rotateX: 8, rotateY: dir, y: 20 };
+        const dir = el.dataset.tiltDir === "right" ? 10 : -10;
+        const fromVars = isPhone
+          ? { y: 18, opacity: 0 }
+          : { rotateX: 10, rotateY: dir, y: 26, opacity: 0 };
+
         gsap.fromTo(
           el,
           fromVars,
@@ -82,10 +87,11 @@ export function MotionEffects() {
             rotateX: 0,
             rotateY: 0,
             y: 0,
-            duration: isPhone ? 0.35 : 0.55,
-            ease: "power2.out",
+            opacity: 1,
+            duration: isPhone ? 0.4 : 0.65,
+            ease: isPhone ? "power2.out" : "power3.out",
             immediateRender: false,
-            clearProps: "transform",
+            clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: el,
               start: "top 86%",
@@ -95,7 +101,52 @@ export function MotionEffects() {
         );
       });
 
-      // 4. Proof numbers count up once (screen readers get final text via sr-only)
+      if (!isPhone) {
+        const drifts = gsap.utils.toArray<HTMLElement>("[data-project-drift]");
+        drifts.forEach((el) => {
+          gsap.fromTo(
+            el,
+            { y: 18 },
+            {
+              y: -18,
+              ease: "none",
+              scrollTrigger: {
+                trigger: el,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+              },
+            }
+          );
+        });
+      }
+
+      // 4. Project facts appear one by one
+      const factLists = gsap.utils.toArray<HTMLElement>("[data-fact-list]");
+      factLists.forEach((list) => {
+        const facts = list.querySelectorAll<HTMLElement>("[data-fact-item]");
+        if (facts.length === 0) return;
+        gsap.fromTo(
+          facts,
+          { y: 10, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.35,
+            stagger: isPhone ? 0.08 : 0.14,
+            ease: "power2.out",
+            immediateRender: false,
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: list,
+              start: "top 88%",
+              once: true,
+            },
+          }
+        );
+      });
+
+      // 5. Proof numbers count up once (screen readers get final text via sr-only)
       const proofSection = document.getElementById("proof-strip");
       const counters = gsap.utils.toArray<HTMLElement>("[data-count-to]");
       if (proofSection && counters.length > 0) {
@@ -130,7 +181,7 @@ export function MotionEffects() {
         });
       }
 
-      // 5. Line draws down the Experience timeline
+      // 6. Line draws down the Experience timeline
       const timelineWrap = document.querySelector<HTMLElement>("[data-timeline-wrap]");
       if (timelineWrap && timelineLine) {
         gsap.fromTo(

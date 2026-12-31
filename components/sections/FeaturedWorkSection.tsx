@@ -32,8 +32,9 @@ export function FeaturedWorkSection() {
                 key={project.id}
                 className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center pt-12 sm:pt-16 border-t border-border-subtle"
               >
-                {/* Plain browser frame with large real screenshot */}
+                {/* Plain browser frame with subtle counter-drift on desktop & hover zoom */}
                 <div
+                  data-project-drift
                   className={`lg:col-span-7 [perspective:1200px] ${
                     flip ? "lg:order-2" : "lg:order-1"
                   }`}
@@ -41,7 +42,7 @@ export function FeaturedWorkSection() {
                   <div
                     data-project-frame
                     data-tilt-dir={flip ? "right" : "left"}
-                    className="rounded-sm border border-border-strong bg-background overflow-hidden"
+                    className="group rounded-sm border border-border-strong bg-background overflow-hidden"
                   >
                     <div className="h-8 bg-surface border-b border-border-subtle px-3.5 flex items-center justify-between gap-4">
                       <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
@@ -56,20 +57,20 @@ export function FeaturedWorkSection() {
                     </div>
 
                     {project.screenshotUrl && (
-                      <div className="relative aspect-[16/10] w-full bg-background">
+                      <div className="relative aspect-[16/10] w-full bg-background overflow-hidden">
                         <Image
                           src={project.screenshotUrl}
                           alt={`${project.name} screenshot`}
                           fill
                           sizes="(max-width: 1024px) 100vw, 58vw"
-                          className="object-contain object-center"
+                          className="object-contain object-center transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                         />
                       </div>
                     )}
                   </div>
                 </div>
 
-                {/* Project summary & verified facts */}
+                {/* Project summary & one-by-one facts */}
                 <div
                   data-stagger-group
                   className={`lg:col-span-5 ${
@@ -95,9 +96,16 @@ export function FeaturedWorkSection() {
                     {project.whatIBuilt}
                   </p>
 
-                  <ul data-stagger-item className="mt-5 space-y-2 text-sm font-medium text-ink-primary">
+                  <ul
+                    data-fact-list
+                    className="mt-5 space-y-2 text-sm font-medium text-ink-primary"
+                  >
                     {project.highlights.map((fact) => (
-                      <li key={fact} className="flex items-start gap-2.5">
+                      <li
+                        key={fact}
+                        data-fact-item
+                        className="flex items-start gap-2.5"
+                      >
                         <span className="text-accent font-mono">·</span>
                         <span>{fact}</span>
                       </li>
