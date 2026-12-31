@@ -40,7 +40,7 @@ export function HowIBuildSection() {
       id="how-i-build"
       className="py-24 sm:py-36 border-t border-border-subtle"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 xl:gap-16 items-start">
         <div className="lg:col-span-7">
           <div>
             <p className="font-mono text-xs tracking-wide text-accent mb-3">

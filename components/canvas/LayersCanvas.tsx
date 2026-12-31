@@ -6,9 +6,8 @@ import { ContactShadows } from "@react-three/drei";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import {
   getActiveLayer,
-  layersProgressRef,
+  layerProjectionRef,
   pointerRef,
-  scrollProgressRef,
 } from "@/lib/scrollProgress";
 import { ProductLayers3D } from "./ProductLayers3D";
 
@@ -48,8 +47,14 @@ export default function LayersCanvas() {
   );
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const [isHidden, setIsHidden] = useState(false);
+
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const overlayGridRef = useRef<HTMLDivElement>(null);
+  const canvasBoxRef = useRef<HTMLDivElement>(null);
   const labelRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const connectorPathRef = useRef<SVGPathElement>(null);
+  const connectorStartDotRef = useRef<SVGCircleElement>(null);
+  const connectorEndDotRef = useRef<SVGCircleElement>(null);
 
   useEffect(() => {
     const onVisibilityChange = () => setIsHidden(document.hidden);
@@ -69,50 +74,140 @@ export default function LayersCanvas() {
     return () => window.removeEventListener("pointermove", onPointerMove);
   }, [canRender3D, isDesktop]);
 
-  // Update container visibility + thin real-HTML label vertical alignment & highlight via DOM refs
+  // Sync container visibility, non-overlapping label positions, and active-layer connector line via DOM refs
   useEffect(() => {
     if (!canRender3D || !isDesktop) return;
 
+    const archRows = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-arch-layer]")
+    ).sort((a, b) => Number(a.dataset.archLayer) - Number(b.dataset.archLayer));
+
     let rafId = 0;
-    const mountTime = performance.now();
+
     const syncOverlay = () => {
-      const el = wrapperRef.current;
-      if (el) {
-        const hero = document.getElementById("hero");
-        const build = document.getElementById("how-i-build");
-        const contact = document.getElementById("contact");
+      const hero = document.getElementById("hero");
+      const build = document.getElementById("how-i-build");
+      const contact = document.getElementById("contact");
 
-        const inView = (target: HTMLElement | null) => {
-          if (!target) return false;
-          const r = target.getBoundingClientRect();
-          return (
-            r.top < window.innerHeight * 0.72 &&
-            r.bottom > window.innerHeight * 0.25
-          );
-        };
+      const inView = (target: HTMLElement | null) => {
+        if (!target) return false;
+        const r = target.getBoundingClientRect();
+        return (
+          r.top < window.innerHeight * 0.72 &&
+          r.bottom > window.innerHeight * 0.25
+        );
+      };
 
-        const visible = inView(hero) || inView(build) || inView(contact);
-        el.style.opacity = visible ? "1" : "0";
+      const buildVisible = inView(build);
+      const visible = inView(hero) || buildVisible || inView(contact);
+
+      if (wrapperRef.current) {
+        wrapperRef.current.style.opacity = visible ? "1" : "0";
       }
 
-      const introT = Math.min(1, (performance.now() - mountTime) / 1600);
-      const introSpread = Math.pow(1 - introT, 3);
-      const lp = Math.max(0, Math.min(1, layersProgressRef.current));
-      const sp = Math.max(0, Math.min(1, scrollProgressRef.current));
-      const inBuild = lp > 0.02 && lp < 0.98 && sp < 0.86;
       const activeIdx = getActiveLayer();
-      const gapPx = inBuild
-        ? 28 + Math.sin(lp * Math.PI) * 52
-        : 26 + introSpread * 52;
+      const proj = layerProjectionRef;
 
-      labelRefs.current.forEach((lbl, idx) => {
-        if (!lbl) return;
-        const offset = idx - 1.5;
-        lbl.style.transform = `translateY(${offset * gapPx}px)`;
-        const isLit = activeIdx === idx && inBuild;
-        lbl.style.color = isLit ? "#2743E3" : "#5F6066";
-        lbl.style.fontWeight = isLit ? "600" : "400";
-      });
+      if (proj.width > 0 && proj.height > 0) {
+        let maxRightX = 0;
+        for (let i = 0; i < proj.slabs.length; i++) {
+          if (proj.slabs[i].rightX > maxRightX) {
+            maxRightX = proj.slabs[i].rightX;
+          }
+        }
+
+        // Guarantee clear gap between slab rightmost corner and labels, within canvas right edge
+        const labelMaxW = 104;
+        const labelX = Math.max(
+          maxRightX + 24,
+          Math.min(proj.width - labelMaxW - 8, proj.width * 0.6)
+        );
+        const clampedLabelX = Math.min(labelX, proj.width - labelMaxW - 4);
+
+        // Position labels at each slab's projected height with guaranteed min vertical pitch
+        const ys = proj.slabs.map((s) => s.rightY - 8);
+        const minPitch = 24;
+        for (let i = 1; i < ys.length; i++) {
+          if (ys[i] < ys[i - 1] + minPitch) {
+            ys[i] = ys[i - 1] + minPitch;
+          }
+        }
+        const maxBottom = proj.height - 20;
+        if (ys[ys.length - 1] > maxBottom) {
+          ys[ys.length - 1] = maxBottom;
+          for (let i = ys.length - 2; i >= 0; i--) {
+            if (ys[i] > ys[i + 1] - minPitch) {
+              ys[i] = ys[i + 1] - minPitch;
+            }
+          }
+        }
+
+        labelRefs.current.forEach((lbl, idx) => {
+          if (!lbl) return;
+          lbl.style.transform = `translate3d(${clampedLabelX.toFixed(1)}px, ${ys[idx].toFixed(1)}px, 0)`;
+          lbl.style.opacity = "1";
+          const isLit = activeIdx === idx && buildVisible;
+          lbl.style.color = isLit ? "#2743E3" : "#5F6066";
+          lbl.style.fontWeight = isLit ? "600" : "400";
+        });
+      }
+
+      // Draw thin line linking the active layer to its corresponding text row in How I build
+      const pathEl = connectorPathRef.current;
+      const startDotEl = connectorStartDotRef.current;
+      const endDotEl = connectorEndDotRef.current;
+
+      if (
+        pathEl &&
+        startDotEl &&
+        endDotEl &&
+        buildVisible &&
+        activeIdx >= 0 &&
+        activeIdx < archRows.length &&
+        proj.width > 0 &&
+        overlayGridRef.current &&
+        canvasBoxRef.current
+      ) {
+        const row = archRows[activeIdx];
+        const rowRect = row.getBoundingClientRect();
+        const gridRect = overlayGridRef.current.getBoundingClientRect();
+        const canvasRect = canvasBoxRef.current.getBoundingClientRect();
+        const slabProj = proj.slabs[activeIdx];
+
+        const x1 = rowRect.right - gridRect.left + 2;
+        const y1 = Math.max(
+          20,
+          Math.min(
+            gridRect.height - 20,
+            rowRect.top + rowRect.height * 0.5 - gridRect.top
+          )
+        );
+        const x2 = canvasRect.left - gridRect.left + slabProj.leftX - 8;
+        const y2 = canvasRect.top - gridRect.top + slabProj.leftY;
+
+        if (x2 > x1 + 8) {
+          const midX = x1 + (x2 - x1) * 0.45;
+          pathEl.setAttribute(
+            "d",
+            `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${midX.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`
+          );
+          pathEl.style.opacity = "0.8";
+          startDotEl.setAttribute("cx", x1.toFixed(1));
+          startDotEl.setAttribute("cy", y1.toFixed(1));
+          startDotEl.style.opacity = "0.9";
+          endDotEl.setAttribute("cx", x2.toFixed(1));
+          endDotEl.setAttribute("cy", y2.toFixed(1));
+          endDotEl.style.opacity = "0.9";
+        } else {
+          pathEl.style.opacity = "0";
+          startDotEl.style.opacity = "0";
+          endDotEl.style.opacity = "0";
+        }
+      } else if (pathEl && startDotEl && endDotEl) {
+        pathEl.style.opacity = "0";
+        startDotEl.style.opacity = "0";
+        endDotEl.style.opacity = "0";
+      }
 
       rafId = requestAnimationFrame(syncOverlay);
     };
@@ -129,49 +224,82 @@ export default function LayersCanvas() {
     <div
       ref={wrapperRef}
       aria-hidden="true"
-      className="fixed right-0 top-16 w-[44vw] h-[calc(100vh-4rem)] z-10 pointer-events-none transition-opacity duration-300"
+      className="fixed inset-x-0 top-16 h-[calc(100vh-4rem)] z-10 pointer-events-none transition-opacity duration-300"
       style={{ opacity: 1 }}
     >
-      <Canvas
-        shadows
-        camera={{ position: [0, 0.35, 7.0], fov: 42, near: 0.1, far: 40 }}
-        dpr={[1, 1.5]}
-        frameloop={isHidden ? "never" : "always"}
-        gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
+      <div
+        ref={overlayGridRef}
+        className="max-w-7xl mx-auto px-4 sm:px-8 h-full grid grid-cols-12 gap-12 xl:gap-16 relative"
       >
-        <ambientLight intensity={1.05} />
-        <directionalLight
-          castShadow
-          position={[4, 7, 5]}
-          intensity={1.35}
-          shadow-mapSize={[1024, 1024]}
-          shadow-bias={-0.0005}
-        />
-        <directionalLight position={[-4, -2, 3]} intensity={0.35} />
-        <ProductLayers3D />
-        <ContactShadows
-          position={[0, -1.85, 0]}
-          opacity={0.22}
-          scale={8}
-          blur={2.6}
-          far={5}
-        />
-      </Canvas>
+        {/* Thin architectural connector linking the active layer to its text row */}
+        <svg className="absolute inset-0 w-full h-full pointer-events-none overflow-visible">
+          <path
+            ref={connectorPathRef}
+            fill="none"
+            stroke="#2743E3"
+            strokeWidth="1.25"
+            style={{ opacity: 0, transition: "opacity 180ms ease" }}
+          />
+          <circle
+            ref={connectorStartDotRef}
+            r="2.75"
+            fill="#2743E3"
+            style={{ opacity: 0, transition: "opacity 180ms ease" }}
+          />
+          <circle
+            ref={connectorEndDotRef}
+            r="2.75"
+            fill="#2743E3"
+            style={{ opacity: 0, transition: "opacity 180ms ease" }}
+          />
+        </svg>
 
-      {/* Thin labels in real HTML aligned beside the 3D slabs */}
-      <div className="absolute right-6 top-1/2 -translate-y-1/2 flex flex-col items-end pointer-events-none">
-        {LABELS.map((label, idx) => (
-          <div
-            key={label.id}
-            ref={(el) => {
-              labelRefs.current[idx] = el;
-            }}
-            className="font-mono text-[11px] tracking-wide whitespace-nowrap transition-colors duration-200"
-            style={{ color: "#5F6066" }}
+        <div
+          ref={canvasBoxRef}
+          className="col-span-5 col-start-8 h-full relative"
+        >
+          <Canvas
+            shadows
+            camera={{ position: [0, 0.26, 11.2], fov: 40, near: 0.1, far: 50 }}
+            dpr={[1, 1.5]}
+            frameloop={isHidden ? "never" : "always"}
+            gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
           >
-            {label.text}
+            <ambientLight intensity={1.05} />
+            <directionalLight
+              castShadow
+              position={[4, 7, 5]}
+              intensity={1.35}
+              shadow-mapSize={[1024, 1024]}
+              shadow-bias={-0.0005}
+            />
+            <directionalLight position={[-4, -2, 3]} intensity={0.35} />
+            <ProductLayers3D />
+            <ContactShadows
+              position={[0, -2.05, 0]}
+              opacity={0.22}
+              scale={10}
+              blur={2.4}
+              far={5}
+            />
+          </Canvas>
+
+          {/* Thin labels in real HTML aligned cleanly right of each slab */}
+          <div className="absolute inset-0 pointer-events-none">
+            {LABELS.map((label, idx) => (
+              <div
+                key={label.id}
+                ref={(el) => {
+                  labelRefs.current[idx] = el;
+                }}
+                className="absolute top-0 left-0 font-mono text-[11px] leading-4 tracking-wide whitespace-nowrap transition-colors duration-200"
+                style={{ color: "#5F6066", opacity: 0 }}
+              >
+                {label.text}
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
       </div>
     </div>
   );

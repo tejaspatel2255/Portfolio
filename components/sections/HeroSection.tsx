@@ -13,7 +13,7 @@ export function HeroSection() {
       id="hero"
       className="min-h-[calc(100vh-4rem)] flex items-center py-20 sm:py-28"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 xl:gap-16 items-center">
         <div className="lg:col-span-7">
           <p
             className="hero-fade-up font-mono text-xs tracking-wide text-accent mb-5"
