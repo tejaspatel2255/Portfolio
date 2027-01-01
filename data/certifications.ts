@@ -36,4 +36,10 @@ export const certifications: Certification[] = [
     issuer: "IBM, on Coursera",
     date: "Mar 2026",
   },
+  {
+    id: "anthropic-claude-101",
+    title: "Claude 101",
+    issuer: "Anthropic",
+    date: "",
+  },
 ];

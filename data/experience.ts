@@ -12,16 +12,16 @@ export interface LogEntry {
 // Ordered newest first
 export const experienceLogs: LogEntry[] = [
   {
-    id: "savaliya-pos",
+    id: "sciecore-sde1",
     type: "work",
-    period: "Jul 2025 – Present",
-    role: "Freelance Full-Stack Developer (Team of 2)",
-    organization: "Savaliya Ice Cream Parlor",
+    period: "Jul 2026 – Dec 2026",
+    role: "SDE-I Intern",
+    organization: "Sciecore Consultancy Services, Ahmedabad",
     plainEnglish:
-      "I am currently building a live billing and Point-of-Sale system with a sales dashboard for a real ice cream parlor, and we are growing it into a larger platform.",
+      "Built and deployed ERP Nexus, a 13-module manufacturing and supply-chain ERP system with a 59-table PostgreSQL database, role-based access for 45 actions, JWT login with httpOnly refresh cookies, parameterized queries, and login rate limiting.",
     techSummary:
-      "Category-based order management, full billing and checkout flow, secure staff login, and live sales dashboard.",
-    tags: ["React", "TypeScript", "Vite", "Tailwind CSS", "Radix UI/shadcn", "Supabase"],
+      "ERP Nexus (13 modules, 59 PostgreSQL tables, React, Node.js, Express) with RBAC across 45 actions, JWT httpOnly refresh tokens, parameterized queries, and login attempt limits.",
+    tags: ["React", "Node.js", "Express", "PostgreSQL", "JWT Auth", "RBAC"],
   },
   {
     id: "meta-hackathon",
@@ -72,16 +72,28 @@ export const experienceLogs: LogEntry[] = [
     tags: ["Python", "Groq (Llama 3.3)", "Streamlit"],
   },
   {
+    id: "savaliya-pos",
+    type: "work",
+    period: "Jul 2025 – Dec 2025",
+    role: "Freelance Full-Stack Developer (Team of 2)",
+    organization: "Savaliya Ice Cream Parlor",
+    plainEnglish:
+      "Built a billing and Point-of-Sale system with a live sales dashboard, order management, checkout, and secure staff login. The shop is setting it up and already uses it at times.",
+    techSummary:
+      "Category-based order management, full billing and checkout flow, secure staff login, and live sales dashboard.",
+    tags: ["React", "TypeScript", "Supabase"],
+  },
+  {
     id: "sciecore-internship",
     type: "work",
     period: "May 2025 – Jun 2025",
-    role: "Graduate Intern – Website Developer",
+    role: "Summer Intern, Website Developer",
     organization: "Sciecore Consultancy Services, Ahmedabad",
     plainEnglish:
-      "I built a full-stack web app called Commodity Gold & Silver – Live Rate Display using React and Node.js.",
+      "Built a gold and silver rate web app showing auto-updating simulated rates by purity and weight, plus user sign-up/login, photo-upload profiles, and practice trading with virtual balance, stop-loss and target levels, brokerage charges, and trade history.",
     techSummary:
-      'Built full-stack web app "Commodity Gold & Silver – Live Rate Display" using React and Node.js.',
-    tags: ["React", "Node.js"],
+      "Full-stack web app (React, Node.js, Express) with live simulated commodity rates, auth, photo upload profiles, virtual balance practice trading, stop-loss/target levels, brokerage calculations, and trade history.",
+    tags: ["React", "Node.js", "Express"],
   },
   {
     id: "charusat-btech",
