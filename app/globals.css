@@ -80,11 +80,44 @@ html.lenis body {
 @keyframes heroFadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes heroFadeRiseMobile {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroPulseRing {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+@keyframes heroPulseDot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.65;
   }
 }
 
@@ -96,11 +129,35 @@ html.lenis body {
   animation: heroFadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.hero-pulse-ring {
+  animation: heroPulseRing 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.hero-pulse-dot {
+  animation: heroPulseDot 2.8s ease-in-out infinite;
+}
+
+@media (max-width: 767px) {
+  .hero-word {
+    animation: heroFadeRiseMobile 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .hero-fade-up {
+    animation: heroFadeRiseMobile 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-word,
-  .hero-fade-up {
+  .hero-fade-up,
+  .hero-pulse-dot {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  .hero-pulse-ring {
+    animation: none !important;
+    display: none !important;
   }
 }

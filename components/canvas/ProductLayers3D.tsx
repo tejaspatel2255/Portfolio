@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import {
@@ -48,20 +48,30 @@ export function ProductLayers3D() {
   const smoothFlow = useRef(0);
   const smoothDotVis = useRef(0);
   const introElapsed = useRef(0);
+  const floatClock = useRef(0);
   const smoothLookAt = useRef(new THREE.Vector3(0, 0, 0));
   const lookTarget = useMemo(() => new THREE.Vector3(), []);
   const projVec = useMemo(() => new THREE.Vector3(), []);
 
-  const edgeGeo = useMemo(
-    () => new THREE.EdgesGeometry(new THREE.BoxGeometry(SLAB_W, SLAB_H, SLAB_D)),
-    []
-  );
+  const edgeGeo = useMemo(() => {
+    const box = new THREE.BoxGeometry(SLAB_W, SLAB_H, SLAB_D);
+    const edges = new THREE.EdgesGeometry(box);
+    box.dispose();
+    return edges;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      edgeGeo.dispose();
+    };
+  }, [edgeGeo]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     introElapsed.current = Math.min(1.6, introElapsed.current + dt);
+    floatClock.current += dt;
     const introT = introElapsed.current / 1.6;
-    const introSpread = Math.pow(1 - introT, 3); // 1 -> 0 within 1.6s
+    const introSpread = Math.pow(1 - introT, 3);
 
     const lp = THREE.MathUtils.clamp(layersProgressRef.current, 0, 1);
     const sp = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
@@ -71,13 +81,13 @@ export function ProductLayers3D() {
 
     const inBuild = lp > 0.01 && lp < 0.99 && sp < 0.78;
     const inContactZone = sp >= 0.72;
+    const isHero = sp < 0.12 && !inBuild;
+    const heroFloatWeight = isHero ? THREE.MathUtils.smoothstep(introT, 0.55, 1.0) : 0;
 
     let spreadFactor = introSpread;
     if (inContactZone) {
-      // Layers start partially open entering Contact and smoothly reassemble into a stack
       spreadFactor = (1 - THREE.MathUtils.smoothstep(cp, 0.06, 0.9)) * 0.56;
     } else if (inBuild) {
-      // Stay open across Interface > API > AI > Database, easing smoothly at boundaries
       const enter = THREE.MathUtils.smoothstep(lp, 0.01, 0.14);
       const tail = 1 - THREE.MathUtils.smoothstep(lp, 0.9, 1.0) * 0.44;
       spreadFactor = enter * tail;
@@ -88,7 +98,6 @@ export function ProductLayers3D() {
     smoothGap.current = THREE.MathUtils.lerp(smoothGap.current, targetGap, damp);
     smoothFlow.current = THREE.MathUtils.lerp(smoothFlow.current, fp, damp);
 
-    // Keep slabs cleanly sized inside col-span-5 with ~36% width reserved for right labels
     const aspect = state.size.width / Math.max(1, state.size.height);
     const reqWorldW = 2.57 / 0.52;
     const reqWorldH = 3.72 / 0.68;
@@ -97,7 +106,6 @@ export function ProductLayers3D() {
     const targetCamZ = Math.max(camZForWidth, camZForHeight, 7.6);
     const visibleWorldW = 2 * targetCamZ * TAN_HALF_FOV * aspect;
 
-    // Shift group slightly left so rotated slabs sit cleanly away from right labels & left margin
     const groupX = -0.17 * visibleWorldW;
     if (groupRef.current) {
       groupRef.current.position.x = THREE.MathUtils.lerp(
@@ -106,13 +114,13 @@ export function ProductLayers3D() {
         damp
       );
 
-      const isHero = sp < 0.12 && !inBuild;
       const tiltY = isHero ? pointerRef.current.x * 0.14 : 0;
       const tiltX = isHero ? pointerRef.current.y * 0.08 : 0;
+      const idleRock = Math.sin(floatClock.current * 0.95) * 0.018 * heroFloatWeight;
 
       groupRef.current.rotation.y = THREE.MathUtils.lerp(
         groupRef.current.rotation.y,
-        -0.46 + tiltY,
+        -0.46 + tiltY + idleRock,
         damp
       );
       groupRef.current.rotation.x = THREE.MathUtils.lerp(
@@ -154,20 +162,32 @@ export function ProductLayers3D() {
     smoothLookAt.current.lerp(lookTarget, damp);
     state.camera.lookAt(smoothLookAt.current);
 
-    // Animate each slab
+    // Animate each slab (progressive intro cascade + gentle hero float + pointer parallax depth)
     slabsRef.current.forEach((mesh, idx) => {
       if (!mesh) return;
       const offset = 1.5 - idx;
       const isHighlighted = activeIdx === idx && inBuild;
 
+      const floatWave =
+        Math.sin(floatClock.current * 1.15 + idx * 0.65) * 0.018 * heroFloatWeight;
+      const layerCascade = !inBuild && !inContactZone
+        ? Math.pow(
+            1 - THREE.MathUtils.clamp((introElapsed.current - idx * 0.08) / 1.25, 0, 1),
+            3
+          ) * 0.16
+        : 0;
+      const parallaxZ = isHero
+        ? pointerRef.current.x * 0.045 * offset * heroFloatWeight
+        : 0;
+
       mesh.position.y = THREE.MathUtils.lerp(
         mesh.position.y,
-        offset * smoothGap.current,
+        offset * smoothGap.current + floatWave + layerCascade,
         damp
       );
       mesh.position.z = THREE.MathUtils.lerp(
         mesh.position.z,
-        isHighlighted ? 0.26 : 0,
+        isHighlighted ? 0.26 : parallaxZ,
         damp
       );
       const targetScale = isHighlighted ? 1.035 : 1.0;
