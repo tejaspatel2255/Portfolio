@@ -35,7 +35,8 @@ export function WhatsAppButton({
       >
         {children || (
           <>
-            WhatsApp <WhatsappIcon className="w-3.5 h-3.5 inline-block" />
+            <span>WhatsApp</span>
+            <WhatsappIcon className="w-3.5 h-3.5 inline-block transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-rotate-6 group-focus-visible:scale-110 group-focus-visible:-rotate-6 motion-reduce:transition-none motion-reduce:transform-none" />
           </>
         )}
       </Button>
