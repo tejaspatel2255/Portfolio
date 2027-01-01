@@ -11,7 +11,7 @@ export function HeroSection() {
   return (
     <section
       id="hero"
-      className="min-h-[calc(100vh-4rem)] flex items-center py-20 sm:py-28"
+      className="lg:min-h-[calc(100vh-4rem)] flex items-center py-12 sm:py-20 lg:py-28"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 xl:gap-16 items-center">
         <div className="lg:col-span-7">
@@ -82,6 +82,37 @@ export function HeroSection() {
                 <ArrowUpRight className="w-4 h-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none" />
               </Button>
             </span>
+          </div>
+
+          <div
+            className="hero-fade-up mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-ink-muted"
+            style={{ animationDelay: "540ms" }}
+          >
+            <a
+              href={siteConfig.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group/hlink inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 py-1 hover:text-accent focus-visible:text-accent transition-colors duration-200 motion-reduce:transition-none"
+            >
+              <span>GitHub</span>
+              <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/hlink:translate-x-0.5 group-hover/hlink:-translate-y-0.5 group-focus-visible/hlink:translate-x-0.5 group-focus-visible/hlink:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none" />
+            </a>
+            <a
+              href={siteConfig.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group/hlink inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 py-1 hover:text-accent focus-visible:text-accent transition-colors duration-200 motion-reduce:transition-none"
+            >
+              <span>LinkedIn</span>
+              <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/hlink:translate-x-0.5 group-hover/hlink:-translate-y-0.5 group-focus-visible/hlink:translate-x-0.5 group-focus-visible/hlink:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none" />
+            </a>
+            <a
+              href={`mailto:${siteConfig.email}`}
+              className="group/hlink inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 py-1 hover:text-accent focus-visible:text-accent transition-colors duration-200 motion-reduce:transition-none"
+            >
+              <span>{siteConfig.email}</span>
+              <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/hlink:translate-x-0.5 group-hover/hlink:-translate-y-0.5 group-focus-visible/hlink:translate-x-0.5 group-focus-visible/hlink:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none" />
+            </a>
           </div>
         </div>
 
