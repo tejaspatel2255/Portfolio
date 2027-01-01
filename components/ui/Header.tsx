@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { siteConfig } from "@/data/site";
 import { useLenis } from "@/components/ui/AnimationProvider";
 import { DURATION, prefersReducedMotion } from "@/lib/motion";
+import { scrollProgressRef } from "@/lib/scrollProgress";
 
 const NAV_LINKS = [
   { id: "work", href: "#work", label: "Work" },
@@ -16,13 +17,41 @@ const NAV_LINKS = [
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
   const lastActiveRef = useRef<string>("");
+  const lastScrolledRef = useRef(false);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
 
+  const scrollToSectionId = useCallback(
+    (targetId: string) => {
+      const reduced = prefersReducedMotion();
+      let targetY = 0;
+
+      if (targetId && targetId !== "hero") {
+        const targetEl = document.getElementById(targetId);
+        if (!targetEl) return;
+        targetY = Math.max(
+          0,
+          targetEl.getBoundingClientRect().top + window.scrollY - 64
+        );
+      }
+
+      if (lenis && !reduced) {
+        lenis.scrollTo(targetY, { duration: DURATION.large });
+      } else {
+        window.scrollTo({
+          top: targetY,
+          behavior: reduced ? "auto" : "smooth",
+        });
+      }
+    },
+    [lenis]
+  );
+
+  // Sync top viewport progress bar, scrolled header state, and active section
   useEffect(() => {
-    const reduced = prefersReducedMotion();
     let scheduled = false;
 
     const syncHeader = () => {
@@ -30,10 +59,17 @@ export function Header() {
       const scrollY = window.scrollY;
       const docHeight = document.documentElement.scrollHeight;
       const maxScroll = Math.max(1, docHeight - window.innerHeight);
+      const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
 
-      if (!reduced && progressBarRef.current) {
-        const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
+      scrollProgressRef.current = progress;
+      if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${progress})`;
+      }
+
+      const scrolled = scrollY > 12;
+      if (scrolled !== lastScrolledRef.current) {
+        lastScrolledRef.current = scrolled;
+        setIsScrolled(scrolled);
       }
 
       const scrollBottom = scrollY + window.innerHeight;
@@ -77,31 +113,93 @@ export function Header() {
     };
   }, []);
 
+  // Sync browser Back / Forward navigation (popstate) with smooth or native scroll
+  useEffect(() => {
+    const onPopState = () => {
+      document.body.style.overflow = "";
+      setMenuOpen(false);
+      const id = window.location.hash.replace(/^#/, "");
+      requestAnimationFrame(() => scrollToSectionId(id || "hero"));
+    };
+
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [scrollToSectionId]);
+
+  // Lock background scroll & bind Escape / desktop resize while mobile menu is open
+  useEffect(() => {
+    if (!menuOpen) {
+      document.body.style.overflow = "";
+      return;
+    }
+
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+      }
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 768) {
+        setMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [menuOpen]);
+
   const handleAnchorClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
     targetId: string
   ) => {
+    const wasLocked = document.body.style.overflow === "hidden";
+    document.body.style.overflow = "";
     setMenuOpen(false);
-    if (!lenis || prefersReducedMotion()) {
+
+    if (targetId !== "hero" && !document.getElementById(targetId)) {
       return;
     }
-    const targetEl = document.getElementById(targetId);
-    if (!targetEl) return;
+
     e.preventDefault();
-    if (targetId === "hero") {
-      lenis.scrollTo(0, { duration: DURATION.large });
-    } else {
-      const targetY = Math.max(
-        0,
-        targetEl.getBoundingClientRect().top + window.scrollY - 64
-      );
-      lenis.scrollTo(targetY, { duration: DURATION.large });
+    const targetHash = `#${targetId}`;
+    if (window.location.hash !== targetHash) {
+      window.history.pushState(null, "", targetHash);
     }
-    window.history.replaceState(null, "", `#${targetId}`);
+
+    if (wasLocked) {
+      requestAnimationFrame(() => scrollToSectionId(targetId));
+    } else {
+      scrollToSectionId(targetId);
+    }
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border-subtle bg-background">
+    <header
+      className={`sticky top-0 z-40 border-b border-border-subtle transition-[background-color,box-shadow] duration-200 motion-reduce:transition-none ${
+        isScrolled
+          ? "bg-background/95 backdrop-blur-sm"
+          : "bg-background"
+      }`}
+    >
+      {/* Very thin accent scroll progress indicator at the very top of the viewport */}
+      <div
+        aria-hidden="true"
+        className="absolute top-0 left-0 right-0 h-[2px] bg-transparent overflow-hidden pointer-events-none z-10"
+      >
+        <div
+          ref={progressBarRef}
+          className="w-full h-full bg-accent origin-left will-change-transform"
+          style={{ transform: "scaleX(0)" }}
+        />
+      </div>
+
       <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
         <a
           href="#hero"
@@ -159,6 +257,7 @@ export function Header() {
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={menuOpen}
+            aria-controls="mobile-navigation-drawer"
             className="md:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] border border-border-subtle rounded-sm text-ink-primary hover:border-accent hover:text-accent focus-visible:border-accent focus-visible:text-accent transition-[transform,border-color,color] duration-200 active:scale-[0.97] motion-reduce:transition-none motion-reduce:transform-none cursor-pointer"
           >
             {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -166,42 +265,42 @@ export function Header() {
         </div>
       </div>
 
-      {menuOpen && (
-        <nav
-          aria-label="Mobile navigation"
-          className="md:hidden border-t border-border-subtle bg-background px-4 py-3 flex flex-col gap-1"
-        >
-          {NAV_LINKS.map((item) => {
-            const isActive = activeSection === item.id;
-            return (
-              <a
-                key={item.href}
-                href={item.href}
-                aria-current={isActive ? "location" : undefined}
-                onClick={(e) => handleAnchorClick(e, item.id)}
-                className={`min-h-[44px] pl-3 border-l-2 flex items-center text-sm transition-[transform,color,border-color] duration-200 active:scale-[0.99] motion-reduce:transition-none motion-reduce:transform-none ${
-                  isActive
-                    ? "border-accent text-accent font-medium"
-                    : "border-transparent text-ink-primary hover:text-accent hover:border-border-strong focus-visible:text-accent focus-visible:border-border-strong"
-                }`}
-              >
-                {item.label}
-              </a>
-            );
-          })}
-        </nav>
-      )}
-
-      {/* Thin scroll progress line */}
+      {/* Smooth collapsible overlay mobile navigation drawer */}
       <div
-        aria-hidden="true"
-        className="w-full h-[2px] bg-transparent overflow-hidden"
+        id="mobile-navigation-drawer"
+        aria-hidden={!menuOpen}
+        className={`md:hidden absolute top-full left-0 right-0 z-30 grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${
+          menuOpen
+            ? "grid-rows-[1fr] opacity-100 border-b border-border-subtle shadow-sm"
+            : "grid-rows-[0fr] opacity-0 pointer-events-none"
+        }`}
       >
-        <div
-          ref={progressBarRef}
-          className="w-full h-full bg-accent origin-left"
-          style={{ transform: "scaleX(0)" }}
-        />
+        <div className="overflow-hidden">
+          <nav
+            aria-label="Mobile navigation"
+            className="bg-background border-t border-border-subtle px-4 py-3 flex flex-col gap-1"
+          >
+            {NAV_LINKS.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  tabIndex={menuOpen ? undefined : -1}
+                  aria-current={isActive ? "location" : undefined}
+                  onClick={(e) => handleAnchorClick(e, item.id)}
+                  className={`min-h-[44px] pl-3 border-l-2 flex items-center text-sm transition-[transform,color,border-color] duration-200 active:scale-[0.99] motion-reduce:transition-none motion-reduce:transform-none ${
+                    isActive
+                      ? "border-accent text-accent font-medium"
+                      : "border-transparent text-ink-primary hover:text-accent hover:border-border-strong focus-visible:text-accent focus-visible:border-border-strong"
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
+        </div>
       </div>
     </header>
   );

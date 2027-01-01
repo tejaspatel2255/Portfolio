@@ -221,6 +221,12 @@ export function MotionEffects() {
       });
 
       ctxRevert = () => ctx.revert();
+
+      if (typeof document.fonts?.ready?.then === "function") {
+        document.fonts.ready.then(() => {
+          if (!cancelled) ScrollTrigger.refresh();
+        });
+      }
     };
 
     function startOnce() {
