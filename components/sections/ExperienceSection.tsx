@@ -39,16 +39,19 @@ export function ExperienceSection() {
             style={{ transform: "scaleY(0)" }}
           />
 
-          <div
-            data-stagger-group
-            className="divide-y divide-border-subtle border-y border-border-subtle"
-          >
+          <div className="divide-y divide-border-subtle border-y border-border-subtle">
             {experienceLogs.map((entry) => (
               <article
                 key={entry.id}
-                data-stagger-item
-                className="py-8 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-start"
+                data-timeline-entry
+                className="group/exp relative py-8 px-3 -mx-3 rounded-sm grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-start transition-colors duration-200 hover:bg-surface/40 motion-reduce:transition-none"
               >
+                {/* Milestone node aligned to the vertical timeline axis */}
+                <span
+                  aria-hidden="true"
+                  className="hidden sm:block absolute -left-[31px] top-10 w-2 h-2 rounded-full border border-border-strong bg-background transition-colors duration-200 group-hover/exp:border-accent group-hover/exp:bg-accent motion-reduce:transition-none"
+                />
+
                 <div className="md:col-span-3">
                   <div className="font-mono text-xs text-accent">
                     {TYPE_LABELS[entry.type]}
@@ -59,7 +62,7 @@ export function ExperienceSection() {
                 </div>
 
                 <div className="md:col-span-9">
-                  <h3 className="font-sans text-lg sm:text-xl font-semibold text-ink-primary">
+                  <h3 className="font-sans text-lg sm:text-xl font-semibold text-ink-primary transition-transform duration-200 ease-out group-hover/exp:translate-x-0.5 motion-reduce:transition-none motion-reduce:transform-none">
                     {entry.role}
                   </h3>
                   <p className="mt-0.5 text-sm font-medium text-ink-muted">
@@ -68,7 +71,7 @@ export function ExperienceSection() {
                   <p className="mt-3 text-sm sm:text-base text-ink-secondary leading-relaxed max-w-3xl">
                     {entry.plainEnglish}
                   </p>
-                  <p className="mt-3 font-mono text-xs text-ink-muted">
+                  <p className="mt-3 font-mono text-xs text-ink-muted transition-colors duration-200 group-hover/exp:text-ink-secondary motion-reduce:transition-none">
                     {entry.tags.join(" · ")}
                   </p>
                 </div>

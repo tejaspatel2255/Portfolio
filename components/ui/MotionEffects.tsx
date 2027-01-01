@@ -24,6 +24,7 @@ export function MotionEffects() {
     const isPhone = window.matchMedia("(max-width: 767px)").matches;
     let cancelled = false;
     let started = false;
+    let hasCountedProof = false;
     let ctxRevert: (() => void) | null = null;
     let timerId = 0;
 
@@ -191,7 +192,7 @@ export function MotionEffects() {
           );
         });
 
-        // 5. Proof numbers count up once (screen readers get final text via sr-only)
+        // 5. Proof numbers count up once without restarting unnecessarily (screen readers get final text via sr-only)
         const proofSection = document.getElementById("proof-strip");
         const counters = gsap.utils.toArray<HTMLElement>("[data-count-to]");
         if (proofSection && counters.length > 0 && !isAlreadyPastThreshold(proofSection, 0.2)) {
@@ -200,6 +201,8 @@ export function MotionEffects() {
             start: "top 88%",
             once: true,
             onEnter: () => {
+              if (hasCountedProof) return;
+              hasCountedProof = true;
               counters.forEach((el) => {
                 const target = Number(el.dataset.countTo || "0");
                 const decimals = Number(el.dataset.decimals || "0");
@@ -226,7 +229,33 @@ export function MotionEffects() {
           });
         }
 
-        // 6. Line draws down the Experience timeline
+        // 6. How I build skill pills staggered reveal per layer
+        const skillLists = gsap.utils.toArray<HTMLElement>("[data-skill-list]");
+        skillLists.forEach((list) => {
+          if (isAlreadyPastThreshold(list, 0.9)) return;
+          const items = list.querySelectorAll<HTMLElement>("[data-skill-item]");
+          if (items.length === 0) return;
+          gsap.fromTo(
+            items,
+            { y: 8, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.34,
+              stagger: isPhone ? 0.02 : 0.03,
+              ease: EASE.enter,
+              immediateRender: false,
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: list,
+                start: "top 90%",
+                once: true,
+              },
+            }
+          );
+        });
+
+        // 7. Experience timeline line draw + sequential per-entry milestone reveal
         const timelineWrap = document.querySelector<HTMLElement>("[data-timeline-wrap]");
         if (timelineWrap && timelineLine) {
           gsap.fromTo(
@@ -243,6 +272,77 @@ export function MotionEffects() {
               },
             }
           );
+        }
+
+        const timelineEntries = gsap.utils.toArray<HTMLElement>("[data-timeline-entry]");
+        timelineEntries.forEach((entry) => {
+          if (isAlreadyPastThreshold(entry, 0.9)) return;
+          gsap.fromTo(
+            entry,
+            isPhone ? { y: 14, opacity: 0 } : { x: -10, y: 10, opacity: 0 },
+            {
+              x: 0,
+              y: 0,
+              opacity: 1,
+              duration: DURATION.reveal,
+              ease: EASE.enter,
+              immediateRender: false,
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: entry,
+                start: "top 90%",
+                once: true,
+              },
+            }
+          );
+        });
+
+        // 8. About portrait reveal + certification cards staggered reveal
+        const portraitEl = document.querySelector<HTMLElement>("[data-portrait-reveal]");
+        if (portraitEl && !isAlreadyPastThreshold(portraitEl, 0.88)) {
+          gsap.fromTo(
+            portraitEl,
+            isPhone ? { y: 14, opacity: 0 } : { y: 18, scale: 0.97, opacity: 0 },
+            {
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              duration: isPhone ? DURATION.reveal : DURATION.revealSlow,
+              ease: isPhone ? EASE.enter : EASE.emphasize,
+              immediateRender: false,
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: portraitEl,
+                start: "top 88%",
+                once: true,
+              },
+            }
+          );
+        }
+
+        const certList = document.querySelector<HTMLElement>("[data-cert-list]");
+        if (certList && !isAlreadyPastThreshold(certList, 0.9)) {
+          const certs = certList.querySelectorAll<HTMLElement>("[data-cert-item]");
+          if (certs.length > 0) {
+            gsap.fromTo(
+              certs,
+              { y: 10, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.38,
+                stagger: isPhone ? 0.04 : 0.06,
+                ease: EASE.enter,
+                immediateRender: false,
+                clearProps: "transform,opacity",
+                scrollTrigger: {
+                  trigger: certList,
+                  start: "top 90%",
+                  once: true,
+                },
+              }
+            );
+          }
         }
       });
 

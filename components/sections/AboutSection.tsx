@@ -12,13 +12,16 @@ export function AboutSection() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         <div className="lg:col-span-5">
-          <div className="relative w-full max-w-sm aspect-[4/5] rounded-sm border border-border-subtle bg-surface overflow-hidden">
+          <div
+            data-portrait-reveal
+            className="group/portrait relative w-full max-w-sm aspect-[4/5] rounded-sm border border-border-subtle bg-surface overflow-hidden transition-[border-color,box-shadow] duration-300 hover:border-border-strong hover:shadow-[0_14px_34px_-18px_rgba(17,17,19,0.16)] motion-reduce:transition-none"
+          >
             <Image
               src="/images/portrait-cutout.png"
               alt={siteConfig.name}
               fill
               sizes="(max-width: 1024px) 100vw, 384px"
-              className="object-contain object-bottom"
+              className="object-contain object-bottom transition-transform duration-500 ease-out group-hover/portrait:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover/portrait:scale-100"
             />
           </div>
         </div>
@@ -48,14 +51,18 @@ export function AboutSection() {
             <h3 className="font-mono text-xs tracking-wide text-accent mb-4">
               Certifications
             </h3>
-            <div className="divide-y divide-border-subtle border-y border-border-subtle">
+            <div
+              data-cert-list
+              className="divide-y divide-border-subtle border-y border-border-subtle"
+            >
               {certifications.map((cert) => (
                 <div
                   key={cert.id}
-                  className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1"
+                  data-cert-item
+                  className="group/cert py-3.5 px-2 -mx-2 rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-1 transition-colors duration-200 hover:bg-surface/50 motion-reduce:transition-none"
                 >
                   <div>
-                    <p className="text-sm font-medium text-ink-primary">
+                    <p className="text-sm font-medium text-ink-primary transition-transform duration-200 ease-out group-hover/cert:translate-x-0.5 motion-reduce:transition-none motion-reduce:transform-none">
                       {cert.title}
                     </p>
                     <p className="font-mono text-xs text-ink-muted">

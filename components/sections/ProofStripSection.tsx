@@ -11,6 +11,7 @@ function renderMetricVisual(metric: string) {
           key={idx}
           data-count-to={part}
           data-decimals={decimals}
+          className="tabular-nums"
         >
           {part}
         </span>
@@ -32,7 +33,11 @@ export function ProofStripSection() {
         className="max-w-7xl mx-auto px-4 sm:px-8 py-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"
       >
         {proofFacts.map((item) => (
-          <div key={item.metric} data-stagger-item>
+          <div
+            key={item.metric}
+            data-stagger-item
+            className="transition-transform duration-200 ease-out hover:-translate-y-px motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          >
             <div className="font-sans text-lg sm:text-xl font-semibold text-ink-primary">
               <span className="sr-only">{item.metric}</span>
               <span aria-hidden="true">{renderMetricVisual(item.metric)}</span>

@@ -46,18 +46,21 @@ export function HowIBuildSection() {
           >
             {architectureLayers.map((layer, idx) => {
               const isActive = activeLayer === idx;
+              const isDimmed = activeLayer >= 0 && !isActive;
               return (
                 <div
                   key={layer.id}
                   data-arch-layer={idx}
                   data-stagger-item
-                  className={`py-7 pl-4 border-l-2 transition-colors duration-200 motion-reduce:transition-none ${
+                  className={`py-7 pl-4 pr-2 border-l-2 transition-[background-color,border-color,opacity] duration-300 ease-out motion-reduce:transition-none ${
                     isActive
-                      ? "border-accent bg-surface/50"
-                      : "border-transparent"
+                      ? "border-accent bg-surface/55 opacity-100"
+                      : isDimmed
+                        ? "border-transparent opacity-80"
+                        : "border-transparent opacity-100"
                   }`}
                 >
-                  <div className="flex items-baseline justify-between gap-4 pr-2">
+                  <div className="flex items-baseline justify-between gap-4">
                     <h3
                       className={`font-sans text-xl sm:text-2xl font-semibold transition-colors duration-200 motion-reduce:transition-none ${
                         isActive ? "text-accent" : "text-ink-primary"
@@ -65,22 +68,36 @@ export function HowIBuildSection() {
                     >
                       {layer.name}
                     </h3>
-                    <span className="font-mono text-xs text-accent">
+                    <span
+                      className={`font-mono text-xs text-accent transition-transform duration-200 motion-reduce:transition-none motion-reduce:transform-none ${
+                        isActive ? "translate-x-0 font-semibold" : "translate-x-0"
+                      }`}
+                    >
                       0{idx + 1}
                     </span>
                   </div>
                   <p className="mt-2 text-sm sm:text-base text-ink-muted leading-relaxed">
                     {layer.summary}
                   </p>
-                  <p
-                    className={`mt-3 font-mono text-xs leading-relaxed transition-colors duration-200 motion-reduce:transition-none ${
-                      isActive
-                        ? "text-ink-primary font-medium"
-                        : "text-ink-secondary"
-                    }`}
+                  <ul
+                    data-skill-list
+                    aria-label={`${layer.name} technologies`}
+                    className="mt-3.5 flex flex-wrap gap-1.5"
                   >
-                    {layer.skills.join(" · ")}
-                  </p>
+                    {layer.skills.map((skill) => (
+                      <li
+                        key={skill}
+                        data-skill-item
+                        className={`px-2.5 py-1 rounded-sm border font-mono text-[11px] leading-tight transition-[transform,opacity,border-color,color,background-color] duration-200 ease-out hover:scale-[1.04] hover:opacity-100 hover:border-accent/60 hover:text-ink-primary motion-reduce:transition-none motion-reduce:transform-none ${
+                          isActive
+                            ? "border-accent/35 bg-background text-ink-primary opacity-100"
+                            : "border-border-subtle bg-surface/50 text-ink-secondary opacity-90"
+                        }`}
+                      >
+                        {skill}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               );
             })}
