@@ -22,7 +22,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   const baseStyles =
-    "inline-flex items-center justify-center gap-2 font-sans font-medium transition-[transform,background-color,border-color,color] duration-150 ease-out hover:-translate-y-px focus-visible:-translate-y-px active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0 motion-reduce:active:scale-100 disabled:opacity-50 disabled:pointer-events-none cursor-pointer rounded-sm";
+    "inline-flex items-center justify-center gap-2 font-sans font-medium transition-[transform,background-color,border-color,color] duration-200 ease-out hover:-translate-y-px focus-visible:-translate-y-px active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0 motion-reduce:active:scale-100 disabled:opacity-50 disabled:pointer-events-none cursor-pointer rounded-sm";
 
   const variants = {
     primary:

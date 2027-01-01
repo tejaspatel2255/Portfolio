@@ -1,16 +1,20 @@
 "use client";
 
 import { useEffect } from "react";
+import {
+  DURATION,
+  EASE,
+  STAGGER,
+  isAlreadyPastThreshold,
+  loadGsapWithScrollTrigger,
+  prefersReducedMotion,
+} from "@/lib/motion";
 
 export function MotionEffects() {
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
     const timelineLine = document.querySelector<HTMLElement>("[data-timeline-line]");
 
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion()) {
       if (timelineLine) {
         timelineLine.style.transform = "scaleY(1)";
       }
@@ -31,24 +35,20 @@ export function MotionEffects() {
     };
 
     const setup = async () => {
-      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
-        import("gsap"),
-        import("gsap/ScrollTrigger"),
-      ]);
+      const { gsap, ScrollTrigger } = await loadGsapWithScrollTrigger();
       if (cancelled) return;
 
-      gsap.registerPlugin(ScrollTrigger);
-
       const ctx = gsap.context(() => {
-        // 1. Headings wipe into view (clip-path on desktop, fade/rise on phones)
+        // 1. Headings wipe into view (skip if already in/above viewport to prevent blink)
         const headings = gsap.utils.toArray<HTMLElement>("[data-heading-wipe]");
         headings.forEach((el) => {
+          if (isAlreadyPastThreshold(el, 0.88)) return;
           const fromVars = isPhone
             ? { y: 14, opacity: 0 }
             : { clipPath: "inset(0 100% 0 0)" };
           const toVars = isPhone
-            ? { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }
-            : { clipPath: "inset(0 0% 0 0)", duration: 0.55, ease: "power2.out" };
+            ? { y: 0, opacity: 1, duration: DURATION.reveal, ease: EASE.enter }
+            : { clipPath: "inset(0 0% 0 0)", duration: DURATION.reveal, ease: EASE.enter };
 
           gsap.fromTo(el, fromVars, {
             ...toVars,
@@ -65,6 +65,7 @@ export function MotionEffects() {
         // 2. Blocks fade up in a short stagger (once)
         const groups = gsap.utils.toArray<HTMLElement>("[data-stagger-group]");
         groups.forEach((group) => {
+          if (isAlreadyPastThreshold(group, 0.88)) return;
           const items = group.querySelectorAll<HTMLElement>("[data-stagger-item]");
           if (items.length === 0) return;
 
@@ -74,9 +75,9 @@ export function MotionEffects() {
             {
               y: 0,
               opacity: 1,
-              duration: 0.42,
-              stagger: isPhone ? 0.05 : 0.07,
-              ease: "power2.out",
+              duration: DURATION.reveal,
+              stagger: isPhone ? STAGGER.tight : STAGGER.normal,
+              ease: EASE.enter,
               immediateRender: false,
               clearProps: "transform,opacity",
               scrollTrigger: {
@@ -91,6 +92,7 @@ export function MotionEffects() {
         // 3. Featured project screenshots: desktop 3D swing-to-flat + counter-drift; phone simple fade & rise
         const frames = gsap.utils.toArray<HTMLElement>("[data-project-frame]");
         frames.forEach((el) => {
+          if (isAlreadyPastThreshold(el, 0.86)) return;
           const dir = el.dataset.tiltDir === "right" ? 10 : -10;
           const fromVars = isPhone
             ? { y: 18, opacity: 0 }
@@ -104,8 +106,8 @@ export function MotionEffects() {
               rotateY: 0,
               y: 0,
               opacity: 1,
-              duration: isPhone ? 0.4 : 0.65,
-              ease: isPhone ? "power2.out" : "power3.out",
+              duration: isPhone ? DURATION.reveal : DURATION.large,
+              ease: isPhone ? EASE.enter : EASE.emphasize,
               immediateRender: false,
               clearProps: "transform,opacity",
               scrollTrigger: {
@@ -125,7 +127,7 @@ export function MotionEffects() {
               { y: 18 },
               {
                 y: -18,
-                ease: "none",
+                ease: EASE.scrub,
                 scrollTrigger: {
                   trigger: el,
                   start: "top bottom",
@@ -140,6 +142,7 @@ export function MotionEffects() {
         // 4. Project facts appear one by one
         const factLists = gsap.utils.toArray<HTMLElement>("[data-fact-list]");
         factLists.forEach((list) => {
+          if (isAlreadyPastThreshold(list, 0.88)) return;
           const facts = list.querySelectorAll<HTMLElement>("[data-fact-item]");
           if (facts.length === 0) return;
           gsap.fromTo(
@@ -148,9 +151,9 @@ export function MotionEffects() {
             {
               y: 0,
               opacity: 1,
-              duration: 0.35,
-              stagger: isPhone ? 0.08 : 0.14,
-              ease: "power2.out",
+              duration: DURATION.reveal,
+              stagger: isPhone ? 0.08 : STAGGER.sequential,
+              ease: EASE.enter,
               immediateRender: false,
               clearProps: "transform,opacity",
               scrollTrigger: {
@@ -165,7 +168,7 @@ export function MotionEffects() {
         // 5. Proof numbers count up once (screen readers get final text via sr-only)
         const proofSection = document.getElementById("proof-strip");
         const counters = gsap.utils.toArray<HTMLElement>("[data-count-to]");
-        if (proofSection && counters.length > 0) {
+        if (proofSection && counters.length > 0 && !isAlreadyPastThreshold(proofSection, 0.2)) {
           ScrollTrigger.create({
             trigger: proofSection,
             start: "top 88%",
@@ -177,8 +180,8 @@ export function MotionEffects() {
                 const state = { val: 0 };
                 gsap.to(state, {
                   val: target,
-                  duration: 0.9,
-                  ease: "power2.out",
+                  duration: DURATION.large,
+                  ease: EASE.enter,
                   onUpdate: () => {
                     el.textContent =
                       decimals > 0
@@ -205,7 +208,7 @@ export function MotionEffects() {
             { scaleY: 0 },
             {
               scaleY: 1,
-              ease: "none",
+              ease: EASE.scrub,
               scrollTrigger: {
                 trigger: timelineWrap,
                 start: "top 75%",
@@ -232,7 +235,6 @@ export function MotionEffects() {
     }
 
     if (isPhone) {
-      // On phones, defer GSAP ScrollTrigger until first user interaction or after initial load settles
       window.addEventListener("scroll", startOnce, { passive: true, once: true });
       window.addEventListener("touchstart", startOnce, { passive: true, once: true });
       window.addEventListener("wheel", startOnce, { passive: true, once: true });

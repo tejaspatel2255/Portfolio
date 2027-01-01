@@ -1,27 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import { use3DSupport } from "@/lib/use3DSupport";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 
 const LayersCanvas = dynamic(() => import("./LayersCanvas"), {
   ssr: false,
 });
 
 export function LayersCanvasLoader() {
-  const [shouldLoadDesktop3D, setShouldLoadDesktop3D] = useState(false);
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const can3D = use3DSupport();
 
-  useEffect(() => {
-    const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (isDesktop && !reducedMotion) {
-      const rafId = requestAnimationFrame(() => setShouldLoadDesktop3D(true));
-      return () => cancelAnimationFrame(rafId);
-    }
-  }, []);
-
-  if (!shouldLoadDesktop3D) {
+  if (!isDesktop || !can3D) {
     return null;
   }
 

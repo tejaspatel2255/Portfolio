@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { ContactShadows } from "@react-three/drei";
+import { use3DSupport } from "@/lib/use3DSupport";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import {
   getActiveLayer,
@@ -18,33 +19,8 @@ const LABELS = [
   { id: "database", text: "04 · Database" },
 ];
 
-function subscribe() {
-  return () => {};
-}
-
-function getClient3DSupport(): boolean {
-  if (typeof window === "undefined") return false;
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
-  if (reducedMotion) return false;
-  try {
-    const canvas = document.createElement("canvas");
-    return !!(
-      window.WebGLRenderingContext &&
-      (canvas.getContext("webgl") || canvas.getContext("experimental-webgl"))
-    );
-  } catch {
-    return false;
-  }
-}
-
 export default function LayersCanvas() {
-  const canRender3D = useSyncExternalStore(
-    subscribe,
-    getClient3DSupport,
-    () => false
-  );
+  const canRender3D = use3DSupport();
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const [isHidden, setIsHidden] = useState(false);
   const [isCanvasInView, setIsCanvasInView] = useState(true);

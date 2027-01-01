@@ -7,6 +7,7 @@ import React, {
   useSyncExternalStore,
 } from "react";
 import type Lenis from "lenis";
+import { loadGsapWithScrollTrigger, prefersReducedMotion } from "@/lib/motion";
 import {
   contactProgressRef,
   flowProgressRef,
@@ -46,42 +47,48 @@ export default function AnimationProvider({
     let cancelled = false;
     let cleanupFn: (() => void) | null = null;
 
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    const reduced = prefersReducedMotion();
     const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
     const layerRows = document.querySelectorAll<HTMLElement>("[data-arch-layer]");
 
-    // On mobile/tablet or reduced motion, highlight active architecture row with lightweight IntersectionObserver (no GSAP/Lenis boot cost)
-    if (!isDesktop || prefersReducedMotion) {
+    // On mobile/tablet or reduced motion, track active row cleanly with IntersectionObserver (no GSAP/Lenis boot cost)
+    if (!isDesktop || reduced) {
       if (layerRows.length === 0 || typeof IntersectionObserver === "undefined") {
         return;
       }
+      const visibleIndices = new Set<number>();
       const io = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
+            const idx = Number((entry.target as HTMLElement).dataset.archLayer);
+            if (Number.isNaN(idx)) continue;
             if (entry.isIntersecting) {
-              const idx = Number((entry.target as HTMLElement).dataset.archLayer);
-              if (!Number.isNaN(idx)) setActiveLayer(idx);
+              visibleIndices.add(idx);
+            } else {
+              visibleIndices.delete(idx);
             }
+          }
+          if (visibleIndices.size === 0) {
+            setActiveLayer(-1);
+          } else {
+            setActiveLayer(Math.min(...visibleIndices));
           }
         },
         { rootMargin: "-42% 0px -42% 0px" }
       );
       layerRows.forEach((row) => io.observe(row));
-      return () => io.disconnect();
+      return () => {
+        io.disconnect();
+        setActiveLayer(-1);
+      };
     }
 
     const initDesktop = async () => {
-      const [{ default: gsap }, { ScrollTrigger }, { default: LenisCtor }] =
-        await Promise.all([
-          import("gsap"),
-          import("gsap/ScrollTrigger"),
-          import("lenis"),
-        ]);
+      const [{ gsap, ScrollTrigger }, { default: LenisCtor }] = await Promise.all([
+        loadGsapWithScrollTrigger(),
+        import("lenis"),
+      ]);
       if (cancelled) return;
-
-      gsap.registerPlugin(ScrollTrigger);
 
       const triggers: ScrollTrigger[] = [];
 
@@ -189,6 +196,7 @@ export default function AnimationProvider({
         instance.destroy();
         currentLenis = null;
         listeners.forEach((cb) => cb());
+        setActiveLayer(-1);
       };
     };
 

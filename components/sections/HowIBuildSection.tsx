@@ -4,31 +4,14 @@ import React, { useSyncExternalStore } from "react";
 import { Heading } from "@/components/ui/Heading";
 import { StaticLayersFallback } from "@/components/canvas/StaticLayersFallback";
 import { architectureLayers } from "@/data/skills";
+import { use3DSupport } from "@/lib/use3DSupport";
 import {
   getActiveLayer,
   subscribeActiveLayer,
 } from "@/lib/scrollProgress";
 
-function subscribe() {
-  return () => {};
-}
-
-function has3DSupport(): boolean {
-  if (typeof window === "undefined") return false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  try {
-    const c = document.createElement("canvas");
-    return !!(
-      window.WebGLRenderingContext &&
-      (c.getContext("webgl") || c.getContext("experimental-webgl"))
-    );
-  } catch {
-    return false;
-  }
-}
-
 export function HowIBuildSection() {
-  const can3D = useSyncExternalStore(subscribe, has3DSupport, () => false);
+  const can3D = use3DSupport();
   const activeLayer = useSyncExternalStore(
     subscribeActiveLayer,
     getActiveLayer,
@@ -68,7 +51,7 @@ export function HowIBuildSection() {
                   key={layer.id}
                   data-arch-layer={idx}
                   data-stagger-item
-                  className={`py-7 pl-4 border-l-2 transition-colors duration-200 ${
+                  className={`py-7 pl-4 border-l-2 transition-colors duration-200 motion-reduce:transition-none ${
                     isActive
                       ? "border-accent bg-surface/50"
                       : "border-transparent"
@@ -76,7 +59,7 @@ export function HowIBuildSection() {
                 >
                   <div className="flex items-baseline justify-between gap-4 pr-2">
                     <h3
-                      className={`font-sans text-xl sm:text-2xl font-semibold transition-colors ${
+                      className={`font-sans text-xl sm:text-2xl font-semibold transition-colors duration-200 motion-reduce:transition-none ${
                         isActive ? "text-accent" : "text-ink-primary"
                       }`}
                     >
@@ -90,7 +73,7 @@ export function HowIBuildSection() {
                     {layer.summary}
                   </p>
                   <p
-                    className={`mt-3 font-mono text-xs leading-relaxed transition-colors ${
+                    className={`mt-3 font-mono text-xs leading-relaxed transition-colors duration-200 motion-reduce:transition-none ${
                       isActive
                         ? "text-ink-primary font-medium"
                         : "text-ink-secondary"
