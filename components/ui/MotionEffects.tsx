@@ -39,6 +39,39 @@ export function MotionEffects() {
       const { gsap, ScrollTrigger } = await loadGsapWithScrollTrigger();
       if (cancelled) return;
 
+      const staggerChildLists = (
+        listSelector: string,
+        itemSelector: string,
+        opts: { y: number; duration: number; stagger: number; threshold: number }
+      ) => {
+        const lists = gsap.utils.toArray<HTMLElement>(listSelector);
+        const startStr = `top ${Math.round(opts.threshold * 100)}%`;
+        lists.forEach((list) => {
+          if (isAlreadyPastThreshold(list, opts.threshold)) return;
+          const items = list.querySelectorAll<HTMLElement>(itemSelector);
+          if (items.length === 0) return;
+
+          gsap.fromTo(
+            items,
+            { y: opts.y, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: opts.duration,
+              stagger: opts.stagger,
+              ease: EASE.enter,
+              immediateRender: false,
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: list,
+                start: startStr,
+                once: true,
+              },
+            }
+          );
+        });
+      };
+
       const ctx = gsap.context(() => {
         // 1. Headings wipe into view (skip if already in/above viewport to prevent blink)
         const headings = gsap.utils.toArray<HTMLElement>("[data-heading-wipe]");
@@ -63,31 +96,12 @@ export function MotionEffects() {
           });
         });
 
-        // 2. Blocks fade up in a short stagger (once)
-        const groups = gsap.utils.toArray<HTMLElement>("[data-stagger-group]");
-        groups.forEach((group) => {
-          if (isAlreadyPastThreshold(group, 0.88)) return;
-          const items = group.querySelectorAll<HTMLElement>("[data-stagger-item]");
-          if (items.length === 0) return;
-
-          gsap.fromTo(
-            items,
-            { y: 16, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: DURATION.reveal,
-              stagger: isPhone ? STAGGER.tight : STAGGER.normal,
-              ease: EASE.enter,
-              immediateRender: false,
-              clearProps: "transform,opacity",
-              scrollTrigger: {
-                trigger: group,
-                start: "top 88%",
-                once: true,
-              },
-            }
-          );
+        // 2. General blocks fade up in a short stagger
+        staggerChildLists("[data-stagger-group]", "[data-stagger-item]", {
+          y: 16,
+          duration: DURATION.reveal,
+          stagger: isPhone ? STAGGER.tight : STAGGER.normal,
+          threshold: 0.88,
         });
 
         // 3. Featured project screenshots: subtle desktop swing-to-flat + counter-drift; phone fade & rise
@@ -140,59 +154,36 @@ export function MotionEffects() {
           });
         }
 
-        // 4. Project facts appear one by one
-        const factLists = gsap.utils.toArray<HTMLElement>("[data-fact-list]");
-        factLists.forEach((list) => {
-          if (isAlreadyPastThreshold(list, 0.88)) return;
-          const facts = list.querySelectorAll<HTMLElement>("[data-fact-item]");
-          if (facts.length === 0) return;
-          gsap.fromTo(
-            facts,
-            { y: 10, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: DURATION.reveal,
-              stagger: isPhone ? 0.08 : STAGGER.sequential,
-              ease: EASE.enter,
-              immediateRender: false,
-              clearProps: "transform,opacity",
-              scrollTrigger: {
-                trigger: list,
-                start: "top 88%",
-                once: true,
-              },
-            }
-          );
+        // 4. Staggered facts, project technologies, architecture skill pills, and certifications
+        staggerChildLists("[data-fact-list]", "[data-fact-item]", {
+          y: 10,
+          duration: DURATION.reveal,
+          stagger: isPhone ? 0.08 : STAGGER.sequential,
+          threshold: 0.88,
         });
 
-        // 4b. Project technologies appear with subtle stagger
-        const techLists = gsap.utils.toArray<HTMLElement>("[data-tech-list]");
-        techLists.forEach((list) => {
-          if (isAlreadyPastThreshold(list, 0.88)) return;
-          const tags = list.querySelectorAll<HTMLElement>("[data-tech-item]");
-          if (tags.length === 0) return;
-          gsap.fromTo(
-            tags,
-            { y: 6, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.35,
-              stagger: isPhone ? 0.025 : 0.04,
-              ease: EASE.enter,
-              immediateRender: false,
-              clearProps: "transform,opacity",
-              scrollTrigger: {
-                trigger: list,
-                start: "top 88%",
-                once: true,
-              },
-            }
-          );
+        staggerChildLists("[data-tech-list]", "[data-tech-item]", {
+          y: 6,
+          duration: 0.35,
+          stagger: isPhone ? 0.025 : 0.04,
+          threshold: 0.88,
         });
 
-        // 5. Proof numbers count up once without restarting unnecessarily (screen readers get final text via sr-only)
+        staggerChildLists("[data-skill-list]", "[data-skill-item]", {
+          y: 8,
+          duration: 0.34,
+          stagger: isPhone ? 0.02 : 0.03,
+          threshold: 0.9,
+        });
+
+        staggerChildLists("[data-cert-list]", "[data-cert-item]", {
+          y: 10,
+          duration: 0.38,
+          stagger: isPhone ? 0.04 : 0.06,
+          threshold: 0.9,
+        });
+
+        // 5. Proof numbers count up once without restarting (screen readers get final text via sr-only)
         const proofSection = document.getElementById("proof-strip");
         const counters = gsap.utils.toArray<HTMLElement>("[data-count-to]");
         if (proofSection && counters.length > 0 && !isAlreadyPastThreshold(proofSection, 0.2)) {
@@ -229,33 +220,7 @@ export function MotionEffects() {
           });
         }
 
-        // 6. How I build skill pills staggered reveal per layer
-        const skillLists = gsap.utils.toArray<HTMLElement>("[data-skill-list]");
-        skillLists.forEach((list) => {
-          if (isAlreadyPastThreshold(list, 0.9)) return;
-          const items = list.querySelectorAll<HTMLElement>("[data-skill-item]");
-          if (items.length === 0) return;
-          gsap.fromTo(
-            items,
-            { y: 8, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.34,
-              stagger: isPhone ? 0.02 : 0.03,
-              ease: EASE.enter,
-              immediateRender: false,
-              clearProps: "transform,opacity",
-              scrollTrigger: {
-                trigger: list,
-                start: "top 90%",
-                once: true,
-              },
-            }
-          );
-        });
-
-        // 7. Experience timeline line draw + sequential per-entry milestone reveal
+        // 6. Experience timeline line draw + sequential per-entry milestone reveal
         const timelineWrap = document.querySelector<HTMLElement>("[data-timeline-wrap]");
         if (timelineWrap && timelineLine) {
           gsap.fromTo(
@@ -297,7 +262,7 @@ export function MotionEffects() {
           );
         });
 
-        // 8. About portrait reveal + certification cards staggered reveal
+        // 7. About portrait reveal
         const portraitEl = document.querySelector<HTMLElement>("[data-portrait-reveal]");
         if (portraitEl && !isAlreadyPastThreshold(portraitEl, 0.88)) {
           gsap.fromTo(
@@ -318,31 +283,6 @@ export function MotionEffects() {
               },
             }
           );
-        }
-
-        const certList = document.querySelector<HTMLElement>("[data-cert-list]");
-        if (certList && !isAlreadyPastThreshold(certList, 0.9)) {
-          const certs = certList.querySelectorAll<HTMLElement>("[data-cert-item]");
-          if (certs.length > 0) {
-            gsap.fromTo(
-              certs,
-              { y: 10, opacity: 0 },
-              {
-                y: 0,
-                opacity: 1,
-                duration: 0.38,
-                stagger: isPhone ? 0.04 : 0.06,
-                ease: EASE.enter,
-                immediateRender: false,
-                clearProps: "transform,opacity",
-                scrollTrigger: {
-                  trigger: certList,
-                  start: "top 90%",
-                  once: true,
-                },
-              }
-            );
-          }
         }
       });
 

@@ -25,6 +25,7 @@ export default function LayersCanvas() {
   const [isHidden, setIsHidden] = useState(false);
   const [isCanvasInView, setIsCanvasInView] = useState(true);
   const lastInViewRef = useRef(true);
+  const isBuildVisibleRef = useRef(false);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
   const overlayGridRef = useRef<HTMLDivElement>(null);
@@ -70,7 +71,9 @@ export default function LayersCanvas() {
         );
       };
 
-      const visible = inView(hero) || inView(build) || inView(contact);
+      const buildInView = inView(build);
+      isBuildVisibleRef.current = buildInView;
+      const visible = inView(hero) || buildInView || inView(contact);
       if (wrapperRef.current) {
         wrapperRef.current.style.opacity = visible ? "1" : "0";
       }
@@ -100,14 +103,7 @@ export default function LayersCanvas() {
     let rafId = 0;
 
     const syncOverlay = () => {
-      const build = document.getElementById("how-i-build");
-      let buildVisible = false;
-      if (build) {
-        const r = build.getBoundingClientRect();
-        buildVisible =
-          r.top < window.innerHeight * 0.78 &&
-          r.bottom > window.innerHeight * 0.2;
-      }
+      const buildVisible = isBuildVisibleRef.current;
 
       const activeIdx = getActiveLayer();
       const proj = layerProjectionRef;
