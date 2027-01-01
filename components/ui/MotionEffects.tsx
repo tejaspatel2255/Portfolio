@@ -89,14 +89,14 @@ export function MotionEffects() {
           );
         });
 
-        // 3. Featured project screenshots: desktop 3D swing-to-flat + counter-drift; phone simple fade & rise
+        // 3. Featured project screenshots: subtle desktop swing-to-flat + counter-drift; phone fade & rise
         const frames = gsap.utils.toArray<HTMLElement>("[data-project-frame]");
         frames.forEach((el) => {
           if (isAlreadyPastThreshold(el, 0.86)) return;
-          const dir = el.dataset.tiltDir === "right" ? 10 : -10;
+          const dir = el.dataset.tiltDir === "right" ? 7 : -7;
           const fromVars = isPhone
             ? { y: 18, opacity: 0 }
-            : { rotateX: 10, rotateY: dir, y: 26, opacity: 0 };
+            : { rotateX: 6, rotateY: dir, y: 20, opacity: 0 };
 
           gsap.fromTo(
             el,
@@ -106,7 +106,7 @@ export function MotionEffects() {
               rotateY: 0,
               y: 0,
               opacity: 1,
-              duration: isPhone ? DURATION.reveal : DURATION.large,
+              duration: isPhone ? DURATION.reveal : DURATION.revealSlow,
               ease: isPhone ? EASE.enter : EASE.emphasize,
               immediateRender: false,
               clearProps: "transform,opacity",
@@ -153,6 +153,32 @@ export function MotionEffects() {
               opacity: 1,
               duration: DURATION.reveal,
               stagger: isPhone ? 0.08 : STAGGER.sequential,
+              ease: EASE.enter,
+              immediateRender: false,
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: list,
+                start: "top 88%",
+                once: true,
+              },
+            }
+          );
+        });
+
+        // 4b. Project technologies appear with subtle stagger
+        const techLists = gsap.utils.toArray<HTMLElement>("[data-tech-list]");
+        techLists.forEach((list) => {
+          if (isAlreadyPastThreshold(list, 0.88)) return;
+          const tags = list.querySelectorAll<HTMLElement>("[data-tech-item]");
+          if (tags.length === 0) return;
+          gsap.fromTo(
+            tags,
+            { y: 6, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.35,
+              stagger: isPhone ? 0.025 : 0.04,
               ease: EASE.enter,
               immediateRender: false,
               clearProps: "transform,opacity",
