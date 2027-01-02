@@ -213,7 +213,7 @@ export function MoreProjectsSection() {
                 {proj.plainEnglish}
               </p>
 
-              <div className="md:col-span-2 flex md:justify-end gap-3">
+              <div className="md:col-span-2 flex flex-wrap md:justify-end gap-3">
                 {proj.demoUrl && (
                   <a
                     href={proj.demoUrl}
@@ -221,7 +221,18 @@ export function MoreProjectsSection() {
                     rel="noopener noreferrer"
                     className="group/link inline-flex items-center gap-1 min-h-[44px] px-2 rounded-sm text-sm font-medium text-accent transition-[transform,color,background-color] duration-200 hover:underline hover:bg-accent/5 focus-visible:underline focus-visible:bg-accent/5 hover:-translate-y-px focus-visible:-translate-y-px active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none"
                   >
-                    <span>Live</span>
+                    <span>{proj.demoLabel ?? "Live"}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 group-focus-visible/link:translate-x-0.5 group-focus-visible/link:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none" />
+                  </a>
+                )}
+                {proj.secondaryDemoUrl && (
+                  <a
+                    href={proj.secondaryDemoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group/link inline-flex items-center gap-1 min-h-[44px] px-2 rounded-sm text-sm font-medium text-accent transition-[transform,color,background-color] duration-200 hover:underline hover:bg-accent/5 focus-visible:underline focus-visible:bg-accent/5 hover:-translate-y-px focus-visible:-translate-y-px active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none"
+                  >
+                    <span>{proj.secondaryDemoLabel ?? "Live 2"}</span>
                     <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 group-focus-visible/link:translate-x-0.5 group-focus-visible/link:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none" />
                   </a>
                 )}

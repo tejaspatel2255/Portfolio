@@ -29,6 +29,9 @@ export interface NetworkProject {
   techSummary: string;
   tags: string[];
   demoUrl?: string;
+  demoLabel?: string;
+  secondaryDemoUrl?: string;
+  secondaryDemoLabel?: string;
   githubUrl?: string;
   status?: "In Progress";
   category?: "team" | "volunteer" | "client" | "personal";
@@ -127,6 +130,9 @@ export const otherProjects: NetworkProject[] = [
       "Team project with Nisarg Patel: Flutter student app, React admin & faculty panels on Supabase, 18-section digital survey, JSON form builder (57 academic forms), sketch canvas, Leaflet.js sanitation map, and CSV/Excel/PDF exports.",
     tags: ["Flutter", "Dart", "React", "Supabase", "Leaflet.js", "jsPDF"],
     demoUrl: "https://survey-form-health-care-app.vercel.app",
+    demoLabel: "Admin",
+    secondaryDemoUrl: "https://facultyevaluationpanel.vercel.app",
+    secondaryDemoLabel: "Evaluation",
     githubUrl: "https://github.com/NisargPatel03/Survey_Form_HealthCare_App",
     category: "team",
     collaborator: "Nisarg Patel",
