@@ -71,9 +71,14 @@ export default function LayersCanvas() {
         );
       };
 
+      const heroInView = (() => {
+        if (!hero) return false;
+        const r = hero.getBoundingClientRect();
+        return r.top < window.innerHeight * 0.78 && r.bottom > window.innerHeight * 0.72;
+      })();
       const buildInView = inView(build);
       isBuildVisibleRef.current = buildInView;
-      const visible = inView(hero) || buildInView || inView(contact);
+      const visible = heroInView || buildInView || inView(contact);
       if (wrapperRef.current) {
         wrapperRef.current.style.opacity = visible ? "1" : "0";
       }
