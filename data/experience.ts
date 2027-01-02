@@ -2,6 +2,7 @@ export interface LogEntry {
   id: string;
   type: "work" | "hackathon" | "education";
   period: string;
+  startDate?: string;
   role: string;
   organization: string;
   plainEnglish: string;
@@ -15,6 +16,7 @@ export const experienceLogs: LogEntry[] = [
     id: "sciecore-sde1",
     type: "work",
     period: "Jul 2026 – Dec 2026",
+    startDate: "2026-07",
     role: "SDE-I Intern",
     organization: "Sciecore Consultancy Services, Ahmedabad",
     plainEnglish:
@@ -39,6 +41,7 @@ export const experienceLogs: LogEntry[] = [
     id: "mtin-internship",
     type: "work",
     period: "May 2026 – Jul 2026",
+    startDate: "2026-05",
     role: "Mobile & Full-Stack Developer (In-House Internship)",
     organization: "MTIN & CSPIT, CHARUSAT, Changa",
     plainEnglish:
@@ -51,6 +54,7 @@ export const experienceLogs: LogEntry[] = [
     id: "blazze-freelance",
     type: "work",
     period: "Mar 2026 – Jul 2026",
+    startDate: "2026-03",
     role: "Freelance Full-Stack Developer",
     organization: "Blazze Overseas LLP (Gujarat)",
     plainEnglish:
@@ -75,6 +79,7 @@ export const experienceLogs: LogEntry[] = [
     id: "savaliya-pos",
     type: "work",
     period: "Jul 2025 – Dec 2025",
+    startDate: "2025-07",
     role: "Freelance Full-Stack Developer (Team of 2)",
     organization: "Savaliya Ice Cream Parlor",
     plainEnglish:
@@ -87,6 +92,7 @@ export const experienceLogs: LogEntry[] = [
     id: "sciecore-internship",
     type: "work",
     period: "May 2025 – Jun 2025",
+    startDate: "2025-05",
     role: "Summer Intern, Website Developer",
     organization: "Sciecore Consultancy Services, Ahmedabad",
     plainEnglish:

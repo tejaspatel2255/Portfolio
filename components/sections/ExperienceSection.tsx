@@ -1,5 +1,6 @@
 import React from "react";
 import { Heading } from "@/components/ui/Heading";
+import { DegreeJourney } from "@/components/ui/DegreeJourney";
 import { experienceLogs } from "@/data/experience";
 
 const TYPE_LABELS = {
@@ -25,6 +26,8 @@ export function ExperienceSection() {
             </Heading>
           </div>
         </div>
+
+        <DegreeJourney />
 
         <div data-timeline-wrap className="relative pl-6 sm:pl-10">
           {/* Background track + scroll-drawn accent line */}
