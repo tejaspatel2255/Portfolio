@@ -152,7 +152,7 @@ export const otherProjects: NetworkProject[] = [
     techSummary:
       "Built for Microsoft Build AI Hackathon 2026 (Agent Swarms theme). Triage, Commander, Resource, Routing, Comms, and Reporter agents produce live triage and situation reports on Streamlit.",
     tags: ["Python", "Groq (Llama 3.3)", "Streamlit"],
-    demoUrl: "https://mircosoft-crisisswarm-4tt3i7yffmkwvdn6w9kiv7.streamlit.app",
+    demoUrl: "https://microsoft-crisisswarm-vfwwvajug3auvjahqsga9u.streamlit.app",
     category: "personal",
     inResume: true,
   },
