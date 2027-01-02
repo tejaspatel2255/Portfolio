@@ -253,10 +253,11 @@ export default function LayersCanvas() {
 
         <div
           ref={canvasBoxRef}
-          className="col-span-5 col-start-8 h-full relative"
+          className="col-span-5 col-start-8 h-full relative pointer-events-none"
         >
           <Canvas
             shadows
+            style={{ pointerEvents: "none" }}
             camera={{ position: [0, 0.26, 11.2], fov: 40, near: 0.1, far: 50 }}
             dpr={[1, 1.5]}
             frameloop={isHidden || !isCanvasInView ? "never" : "always"}
