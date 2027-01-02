@@ -133,7 +133,6 @@ export const otherProjects: NetworkProject[] = [
     demoLabel: "Admin",
     secondaryDemoUrl: "https://facultyevaluationpanel.vercel.app",
     secondaryDemoLabel: "Evaluation",
-    githubUrl: "https://github.com/NisargPatel03/Survey_Form_HealthCare_App",
     category: "team",
     collaborator: "Nisarg Patel",
     inResume: true,
