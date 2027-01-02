@@ -49,6 +49,10 @@ export function HeroSection() {
             {siteConfig.role}
           </p>
 
+          <p className="mt-3 font-mono text-xs sm:text-sm text-ink-secondary leading-relaxed">
+            Open to Software Engineer roles (full-stack or AI) · B.Tech CSE, CHARUSAT · Graduating 2027 · CGPA 8.97
+          </p>
+
           <p
             className="hero-fade-up mt-4 text-base sm:text-lg text-ink-muted max-w-xl leading-relaxed"
             style={{ animationDelay: "330ms" }}

@@ -83,6 +83,8 @@ export function ProductLayers3D() {
     const inContactZone = sp >= 0.72;
     const isHero = sp < 0.12 && !inBuild;
     const heroFloatWeight = isHero ? THREE.MathUtils.smoothstep(introT, 0.55, 1.0) : 0;
+    const heroLoopFlow = (floatClock.current % 4) / 4;
+    const heroActiveLayer = isHero && introT > 0.35 ? Math.min(3, Math.floor(heroLoopFlow * 4)) : -1;
 
     let spreadFactor = introSpread;
     if (inContactZone) {
@@ -166,7 +168,8 @@ export function ProductLayers3D() {
     slabsRef.current.forEach((mesh, idx) => {
       if (!mesh) return;
       const offset = 1.5 - idx;
-      const isHighlighted = activeIdx === idx && inBuild;
+      const isHighlighted =
+        (activeIdx === idx && inBuild) || (isHero && heroActiveLayer === idx);
 
       const floatWave =
         Math.sin(floatClock.current * 1.15 + idx * 0.65) * 0.018 * heroFloatWeight;
@@ -205,19 +208,21 @@ export function ProductLayers3D() {
     });
 
     // Update traveling glowing dot (Interface -> API -> AI -> Database)
-    const targetDotVis = inBuild && lp > 0.04 && lp < 0.96 ? 1 : 0;
+    const targetDotVis =
+      (inBuild && lp > 0.04 && lp < 0.96) || (isHero && introT > 0.35) ? 1 : 0;
     smoothDotVis.current = THREE.MathUtils.lerp(
       smoothDotVis.current,
       targetDotVis,
       damp
     );
     const dotVis = smoothDotVis.current;
+    const activeFlow = isHero ? heroLoopFlow : smoothFlow.current;
 
     if (dotGroupRef.current) {
       dotGroupRef.current.visible = dotVis > 0.02;
-      const dotY = (1.5 - smoothFlow.current * 3) * smoothGap.current;
+      const dotY = (1.5 - activeFlow * 3) * smoothGap.current;
       const nearestIdx = Math.round(
-        THREE.MathUtils.clamp(smoothFlow.current * 3, 0, 3)
+        THREE.MathUtils.clamp(activeFlow * 3, 0, 3)
       );
       const nearestMesh = slabsRef.current[nearestIdx];
       const frontOffset = (nearestMesh ? nearestMesh.position.z : 0) + SLAB_D / 2 + 0.14;

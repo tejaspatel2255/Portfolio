@@ -109,7 +109,7 @@ export function HowIBuildSection() {
             can3D ? "lg:hidden" : ""
           }`}
         >
-          <StaticLayersFallback separated />
+          <StaticLayersFallback separated activeLayer={activeLayer} />
         </div>
       </div>
     </section>
