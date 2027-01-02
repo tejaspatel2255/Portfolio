@@ -54,7 +54,6 @@ export const flagshipProjects: FlagshipProject[] = [
     ],
     tags: ["React 18", "Vite", "Node.js", "Express", "PostgreSQL", "Supabase", "Recharts"],
     demoUrl: "https://erp-system-frontend-black.vercel.app",
-    githubUrl: "https://github.com/tejaspatel2255/ERP-System",
     screenshotUrl: "/projects/erp-nexus.webp",
     worldType: "erp",
   },
@@ -210,10 +209,12 @@ export const otherProjects: NetworkProject[] = [
     plainEnglish:
       "An AI code intelligence tool for tracing execution, spotting bugs, and generating tests.",
     techSummary:
-      "Full-stack code intelligence platform (not listed in current resume.pdf; pending verification).",
+      "Full-stack code intelligence platform for tracing execution, spotting bugs, and generating tests.",
     tags: ["React", "Node.js", "Express", "Supabase", "Groq"],
+    demoUrl: "https://code-lens-ai-gray.vercel.app",
+    githubUrl: "https://github.com/tejaspatel2255/CodeLens-AI",
     category: "personal",
-    inResume: false,
+    inResume: true,
   },
   {
     id: "market-analysis",
