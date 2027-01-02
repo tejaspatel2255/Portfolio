@@ -40,6 +40,6 @@ export const certifications: Certification[] = [
     id: "anthropic-claude-101",
     title: "Claude 101",
     issuer: "Anthropic",
-    date: "",
+    date: "Nov 2026",
   },
 ];
