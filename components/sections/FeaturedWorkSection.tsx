@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { Heading } from "@/components/ui/Heading";
 import { Button } from "@/components/ui/Button";
+import { ProjectFlow } from "@/components/ui/ProjectFlow";
 import { flagshipProjects } from "@/data/projects";
 
 export function FeaturedWorkSection() {
@@ -68,6 +69,7 @@ export function FeaturedWorkSection() {
                       </div>
                     )}
                   </div>
+                  <ProjectFlow worldType={project.worldType} />
                 </div>
 
                 {/* Project summary, staggered facts & staggered technologies */}
