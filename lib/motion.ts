@@ -21,6 +21,11 @@ export const STAGGER = {
   sequential: 0.14,
 } as const;
 
+export const LOOP_MS = {
+  layerStep: 1000,
+  flowPulse: 950,
+} as const;
+
 let gsapPromise: Promise<typeof gsapType> | null = null;
 let scrollTriggerPromise: Promise<{
   gsap: typeof gsapType;

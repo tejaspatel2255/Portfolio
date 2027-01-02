@@ -264,12 +264,17 @@ export function ContactSection() {
                 <div className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-accent mt-0.5 shrink-0" />
                   <div>
-                    <p className="font-mono text-xs font-semibold text-accent">
-                      {feedback}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs font-semibold text-accent">
+                      <span>request sent</span>
+                      <span
+                        aria-hidden="true"
+                        className="inline-block h-[2px] w-6 bg-accent origin-left animate-[heroFadeSlideUp_350ms_ease-out_forwards] motion-reduce:animate-none"
+                      />
+                      <span>200 OK</span>
+                    </div>
                     <p className="mt-1 text-xs text-ink-secondary">
-                      Your message was confirmed by the server. I will reply via
-                      email soon.
+                      {feedback}. Your message was confirmed by the server. I will
+                      reply via email soon.
                     </p>
                   </div>
                 </div>
